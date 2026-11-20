@@ -31,7 +31,7 @@ function PageLoader({ onComplete }) {
       <div className="loader-progress" aria-hidden="true" />
       <div className="loader-inner">
         <div className="loader-logo-frame">
-          <img className="loader-logo" src="/logo.png" alt="Muhammed Barber logo" />
+          <img className="loader-logo" src="/logo-v2.png" alt="Muhammed Barber logo" />
         </div>
         <strong className="loader-brand" aria-label={loaderText}>
           {words.map((letters, wordIndex) => {

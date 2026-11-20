@@ -16,8 +16,17 @@ export function isUpcomingAppointment(appointment, cutoff = getAppointmentCutoff
     (appointment.date === cutoff.date && appointment.time > cutoff.time)
 }
 
+export function getAppointmentRetentionCutoff(now = new Date()) {
+  return getAppointmentCutoff(new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000))
+}
+
+export function isRetainedAppointment(appointment, cutoff = getAppointmentRetentionCutoff()) {
+  return isUpcomingAppointment(appointment, cutoff) ||
+    (appointment.date === cutoff.date && appointment.time === cutoff.time)
+}
+
 export async function purgePastAppointments(collection, createBatch, now = new Date()) {
-  const cutoff = getAppointmentCutoff(now)
+  const cutoff = getAppointmentRetentionCutoff(now)
   let deletedCount = 0
   // Paginate past days without reading future bookings or needing a composite index.
   let snapshot = await collection.where('date', '<', cutoff.date).limit(450).get()
@@ -29,10 +38,10 @@ export async function purgePastAppointments(collection, createBatch, now = new D
     snapshot = await collection.where('date', '<', cutoff.date).limit(450).get()
   }
 
-  const today = await collection.where('date', '==', cutoff.date).get()
-  const expired = today.docs.filter((doc) => {
+  const boundaryDay = await collection.where('date', '==', cutoff.date).get()
+  const expired = boundaryDay.docs.filter((doc) => {
     const { time } = doc.data()
-    return /^([01]\d|2[0-3]):[0-5]\d$/.test(time || '') && time <= cutoff.time
+    return /^([01]\d|2[0-3]):[0-5]\d$/.test(time || '') && time < cutoff.time
   })
   for (let index = 0; index < expired.length; index += 450) {
     const batch = createBatch()

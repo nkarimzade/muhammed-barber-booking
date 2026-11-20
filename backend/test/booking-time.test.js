@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { getAppointmentCutoff, isUpcomingAppointment, purgePastAppointments } from '../src/appointment-lifecycle.js'
+import { getAppointmentCutoff, getAppointmentRetentionCutoff, isRetainedAppointment, isUpcomingAppointment, purgePastAppointments } from '../src/appointment-lifecycle.js'
 import { isPastAppointmentSlot } from '../../frontend/src/utils/date.js'
 
 // Run the actual API handler with a controlled clock and an in-memory database.
@@ -49,7 +49,7 @@ function apiAt(instant) {
       return appointment
     },
     getAppointmentsByNumberId: async phone => [...records.values()]
-      .filter(a => a.numberId === phone && isUpcomingAppointment(a, getAppointmentCutoff(now))),
+      .filter(a => a.numberId === phone && isRetainedAppointment(a, getAppointmentRetentionCutoff(now))),
     deletePastAppointments: async () => purgePastAppointments(collection, () => {
       const pending = []
       return { delete: ref => pending.push(ref), commit: async () => pending.forEach(ref => records.delete(ref)) }
@@ -66,6 +66,24 @@ function apiAt(instant) {
   }
   return { request, records }
 }
+
+test('lookup keeps elapsed bookings for seven days while cleaning older records', async () => {
+  const api = apiAt('2026-10-27T08:05:00Z')
+  for (const [id, date, time] of [
+    ['old', '2026-10-20', '11:00'],
+    ['boundary', '2026-10-20', '11:05'],
+    ['yesterday', '2026-10-26', '11:00'],
+    ['elapsed', '2026-10-27', '11:00'],
+    ['future', '2026-10-28', '11:00'],
+  ]) {
+    api.records.set(id, { id, date, time, numberId: '5000000000' })
+  }
+  const lookup = await api.request('GET', '/api/appointments/lookup?numberId=5000000000')
+  assert.equal(lookup.status, 200)
+  assert.deepEqual(lookup.appointments.map(a => a.id), ['boundary', 'yesterday', 'elapsed', 'future'])
+  assert.equal(api.records.has('old'), false)
+  assert.equal(api.records.has('elapsed'), true)
+})
 
 const cases = [
   ['before 11:00', '2026-10-27T07:59:59Z', '2026-10-27', 201, 1],

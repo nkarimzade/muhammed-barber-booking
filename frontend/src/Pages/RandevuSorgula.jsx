@@ -36,7 +36,8 @@ function RandevuSorgula() {
   const canSearch = isNumberIdValid && !isLoading
   const appointments = useMemo(() => allAppointments.filter((appointment) => {
     const startsAt = Date.parse(`${appointment.date}T${appointment.time}:00+03:00`)
-    return Number.isFinite(startsAt) && startsAt > now
+    const retentionCutoff = Math.floor(now / 60_000) * 60_000 - 7 * 24 * 60 * 60 * 1000
+    return Number.isFinite(startsAt) && startsAt >= retentionCutoff
   }), [allAppointments, now])
 
   useEffect(() => {
@@ -200,7 +201,7 @@ function RandevuSorgula() {
             <div className="lookup-empty">
               <FaMagnifyingGlass aria-hidden="true" />
               <strong>Yaklaşan randevun yok</strong>
-              <p>Bu telefon numarasıyla gelecekte bir randevu görünmüyor. Numaranı kontrol edebilir veya yeni bir randevu alabilirsin.</p>
+              <p>Bu telefon numarasıyla gelecek veya son 7 güne ait bir randevu görünmüyor. Numaranı kontrol edebilir veya yeni bir randevu alabilirsin.</p>
               <a href="/randevu">Yeni randevu al</a>
             </div>
           )}

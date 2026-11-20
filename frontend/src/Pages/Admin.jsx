@@ -710,7 +710,7 @@ function Admin() {
         <form className="admin-login-card" onSubmit={login}>
           <div className="admin-login-header">
             <div className="admin-login-logo-wrap">
-              <img className="admin-login-logo" src="/logo.png" alt="Muhammed Barber logo" />
+              <img className="admin-login-logo" src="/logo-v2.png" alt="Muhammed Barber logo" />
             </div>
             <span className="admin-login-badge">Yönetici Girişi</span>
             <h1>Muhammed Barber</h1>
@@ -789,7 +789,7 @@ function Admin() {
         </button>
 
         <div className="admin-mobile-brand">
-          <img className="admin-brand-logo" src="/logo.png" alt="Muhammed Barber logo" />
+          <img className="admin-brand-logo" src="/logo-v2.png" alt="Muhammed Barber logo" />
           <strong>Muhammed Barber</strong>
         </div>
       </header>
@@ -803,7 +803,7 @@ function Admin() {
 
       <aside className="admin-dashboard-sidebar">
         <div className="admin-sidebar-brand">
-          <img className="admin-brand-logo" src="/logo.png" alt="Muhammed Barber logo" />
+          <img className="admin-brand-logo" src="/logo-v2.png" alt="Muhammed Barber logo" />
           <div>
             <strong>Muhammed Barber</strong>
             <span>Admin Dashboard</span>

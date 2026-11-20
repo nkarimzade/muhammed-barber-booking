@@ -1,7 +1,7 @@
 import admin from 'firebase-admin'
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
-import { getAppointmentCutoff, isUpcomingAppointment, purgePastAppointments } from './appointment-lifecycle.js'
+import { getAppointmentRetentionCutoff, isRetainedAppointment, purgePastAppointments } from './appointment-lifecycle.js'
 
 const defaultServices = [
   {
@@ -227,8 +227,8 @@ export async function getAppointmentsByNumberId(numberId) {
     appointmentsById.set(appointment.id, appointment)
   })
 
-  const cutoff = getAppointmentCutoff()
-  return [...appointmentsById.values()].filter((appointment) => isUpcomingAppointment(appointment, cutoff)).sort(
+  const cutoff = getAppointmentRetentionCutoff()
+  return [...appointmentsById.values()].filter((appointment) => isRetainedAppointment(appointment, cutoff)).sort(
     (a, b) => (a.date || '').localeCompare(b.date || '') || (a.time || '').localeCompare(b.time || ''),
   )
 }

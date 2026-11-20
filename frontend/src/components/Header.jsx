@@ -49,7 +49,7 @@ function Header({ theme, onToggleTheme }) {
   return (
     <header className="site-header">
       <a className="site-logo" href="/" aria-label="Ana sayfa">
-        <img src="/logo.png" alt="Logo" />
+        <img src="/logo-v2.png" alt="Muhammed Barber" />
       </a>
 
       <div className="header-actions">
@@ -76,7 +76,7 @@ function Header({ theme, onToggleTheme }) {
       <nav className={`header-menu ${isMenuOpen ? 'is-open' : ''}`} aria-hidden={!isMenuOpen}>
         <div className="header-menu-content">
           <a className="menu-logo" href="/" aria-label="Ana sayfa">
-            <img src="/logo.png" alt="Logo" />
+            <img src="/logo-v2.png" alt="Muhammed Barber" />
           </a>
 
           <div className="header-menu-links">

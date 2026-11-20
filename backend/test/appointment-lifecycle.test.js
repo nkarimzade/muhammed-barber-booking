@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { getAppointmentCutoff, isUpcomingAppointment, purgePastAppointments } from '../src/appointment-lifecycle.js'
+import { getAppointmentCutoff, getAppointmentRetentionCutoff, isRetainedAppointment, isUpcomingAppointment, purgePastAppointments } from '../src/appointment-lifecycle.js'
 
 function fakeStore(records) {
   const docs = new Map(records.map((record, index) => [String(index), record]))
@@ -48,23 +48,40 @@ test('lookup includes only future start times, with exact half-hour boundaries',
   assert.equal(isUpcomingAppointment({ date: '2026-10-24', time: 'invalid' }, cutoff), false)
 })
 
-test('cleanup deletes past days and elapsed starts today, preserving upcoming bookings', async () => {
-  const future = [{ date: '2026-10-24', time: '11:00' }, { date: '2026-10-25', time: '10:00' }]
-  const store = fakeStore([
+test('lookup retains elapsed appointments through the seven-day boundary in Istanbul', () => {
+  const cutoff = getAppointmentRetentionCutoff(new Date('2026-11-03T21:05:12Z'))
+  assert.deepEqual(cutoff, { date: '2026-10-28', time: '00:05' })
+  assert.equal(isRetainedAppointment({ date: '2026-10-27', time: '20:30' }, cutoff), false)
+  assert.equal(isRetainedAppointment({ date: '2026-10-28', time: '00:04' }, cutoff), false)
+  assert.equal(isRetainedAppointment({ date: '2026-10-28', time: '00:05' }, cutoff), true)
+  assert.equal(isRetainedAppointment({ date: '2026-11-03', time: '10:00' }, cutoff), true)
+  assert.equal(isRetainedAppointment({ date: '2026-11-05', time: '10:00' }, cutoff), true)
+  assert.equal(isRetainedAppointment({ date: '2026-11-03', time: 'invalid' }, cutoff), false)
+})
+
+test('cleanup deletes only starts older than seven days and preserves the exact boundary', async () => {
+  const retained = [
+    { date: '2026-10-17', time: '10:30' },
     { date: '2026-10-23', time: '20:30' },
     { date: '2026-10-24', time: '10:00' },
     { date: '2026-10-24', time: '10:30' },
-    ...future,
+    { date: '2026-10-24', time: '11:00' },
+    { date: '2026-10-25', time: '10:00' },
+  ]
+  const store = fakeStore([
+    { date: '2026-10-16', time: '20:30' },
+    { date: '2026-10-17', time: '10:00' },
+    ...retained,
   ])
-  assert.equal(await purgePastAppointments(store.collection, store.createBatch, new Date('2026-10-24T07:30:12Z')), 3)
-  assert.deepEqual([...store.docs.values()], future)
+  assert.equal(await purgePastAppointments(store.collection, store.createBatch, new Date('2026-10-24T07:30:12Z')), 2)
+  assert.deepEqual([...store.docs.values()], retained)
   assert.equal(await purgePastAppointments(store.collection, store.createBatch, new Date('2026-10-24T07:30:12Z')), 0)
 })
 
 test('cleanup paginates large backlogs and stays below Firestore batch limits', async () => {
   const store = fakeStore([
-    ...Array.from({ length: 905 }, () => ({ date: '2026-10-23', time: '10:00' })),
-    ...Array.from({ length: 451 }, () => ({ date: '2026-10-24', time: '10:00' })),
+    ...Array.from({ length: 905 }, () => ({ date: '2026-10-16', time: '10:00' })),
+    ...Array.from({ length: 451 }, () => ({ date: '2026-10-17', time: '10:00' })),
     { date: '2026-10-25', time: '10:00' },
   ])
   assert.equal(await purgePastAppointments(store.collection, store.createBatch, new Date('2026-10-24T08:00:00Z')), 1356)
@@ -72,14 +89,14 @@ test('cleanup paginates large backlogs and stays below Firestore batch limits', 
   assert.equal(store.docs.size, 1)
 })
 
-test('cleanup skips malformed times today instead of deleting uncertain records', async () => {
-  const store = fakeStore([{ date: '2026-10-24', time: 'invalid' }])
+test('cleanup skips malformed times on the retention boundary', async () => {
+  const store = fakeStore([{ date: '2026-10-17', time: 'invalid' }])
   assert.equal(await purgePastAppointments(store.collection, store.createBatch, new Date('2026-10-24T08:00:00Z')), 0)
   assert.equal(store.docs.size, 1)
 })
 
 test('failed commits reject instead of reporting successful deletion', async () => {
-  const store = fakeStore([{ date: '2026-10-23', time: '10:00' }])
+  const store = fakeStore([{ date: '2026-10-16', time: '10:00' }])
   const createBatch = () => ({ delete() {}, async commit() { throw new Error('offline') } })
   await assert.rejects(purgePastAppointments(store.collection, createBatch, new Date('2026-10-24T08:00:00Z')), /offline/)
   assert.equal(store.docs.size, 1)
