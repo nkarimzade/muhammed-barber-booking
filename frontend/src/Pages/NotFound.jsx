@@ -5,8 +5,8 @@ function NotFound() {
     <main className="not-found-page">
       <section className="not-found-shell">
         <span>404</span>
-        <h1>Sayfa Bulunamadi</h1>
-        <p>Aradigin sayfa tasinmis ya da hic olusturulmamis olabilir.</p>
+        <h1>Sayfa Bulunamadı</h1>
+        <p>Aradığın sayfa taşınmış ya da hiç oluşturulmamış olabilir.</p>
         <div className="not-found-actions">
           <a href="/">
             <FaArrowLeft aria-hidden="true" />

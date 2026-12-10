@@ -58,13 +58,13 @@
   filter: invert(1);
 }
 
-img[src='/logo-v2.png'] {
+img[src='/logo-mark.svg'] {
   mix-blend-mode: screen;
 }
 
-:root[data-theme='light'] img[src='/logo-v2.png'],
-.admin-studio img[src='/logo-v2.png'],
-.admin-studio-login img[src='/logo-v2.png'] {
+:root[data-theme='light'] img[src='/logo-mark.svg'],
+.admin-studio img[src='/favicon.svg'],
+.admin-studio-login img[src='/favicon.svg'] {
   mix-blend-mode: multiply;
 }
 

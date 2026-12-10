@@ -4,6 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getAppointmentCutoff, getAppointmentRetentionCutoff, isRetainedAppointment, isUpcomingAppointment, purgePastAppointments } from '../src/appointment-lifecycle.js'
 import { isPastAppointmentSlot } from '../../frontend/src/utils/date.js'
+import * as bookingSlots from '../src/booking-slots.js'
 
 // Run the actual API handler with a controlled clock and an in-memory database.
 // No Firebase credentials, network access, or production records are used.
@@ -36,7 +37,10 @@ function apiAt(instant) {
   const db = Object.fromEntries(imports.map(name => [name, async () => { throw Error(`Unexpected database call: ${name}`) }]))
   Object.assign(db, {
     normalizePhone: phone => String(phone || '').replace(/\D/g, ''),
-    getServices: async () => [{ id: 'test', name: 'Test', price: '350 TL', time: '35 dk' }],
+    getServices: async () => [
+      { id: 'test', name: 'Test', price: '350 TL', time: '35 dk' },
+      { id: 'long', name: 'Long', price: '500 TL', time: '60 dk' },
+    ],
     isDayClosed: async () => false,
     isPhoneBlocked: async () => false,
     isSlotBlocked: async () => false,
@@ -55,9 +59,9 @@ function apiAt(instant) {
       return { delete: ref => pending.push(ref), commit: async () => pending.forEach(ref => records.delete(ref)) }
     }, now),
   })
-  const handler = vm.compileFunction(handlerSource, [...imports, 'getAppointmentCutoff', 'isUpcomingAppointment'], {
+  const handler = vm.compileFunction(handlerSource, [...imports, 'getAppointmentCutoff', 'isUpcomingAppointment', ...Object.keys(bookingSlots)], {
     parsingContext: vm.createContext({ Date: Clock, Intl, URL, Buffer, process: { env: {} }, console }),
-  })(...imports.map(name => db[name]), () => getAppointmentCutoff(now), isUpcomingAppointment)
+  })(...imports.map(name => db[name]), () => getAppointmentCutoff(now), isUpcomingAppointment, ...Object.values(bookingSlots))
   async function request(method, url, body) {
     const req = { method, url, headers: { host: 'test.local' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify(body)) } }
     let status, payload
@@ -114,3 +118,33 @@ for (const [label, instant, date, expectedStatus, remaining, time = '11:00'] of 
     assert.equal(api.records.size, remaining)
   })
 }
+
+test('service length decides how many slots a booking takes', () => {
+  const slots = time => bookingSlots.getSlotCount(time)
+  assert.deepEqual(['20 dk', '25 dk', '35 dk', '55 dk', '60 dk', '75 dk', '1 saat', '1 saat 30 dk', '', 'yok'].map(slots),
+    [1, 1, 1, 2, 2, 3, 2, 3, 1, 1])
+  assert.deepEqual(bookingSlots.getOccupiedTimes('20:30', '75 dk'), ['20:30'])
+})
+
+test('a 60 minute booking also closes the slot after it', async () => {
+  const api = apiAt('2026-10-27T05:00:00Z')
+  const book = (serviceId, time) => api.request('POST', '/api/appointments', {
+    serviceId, date: '2026-10-28', time, customerName: 'Isolated Test', customerPhone: '5000000000',
+  })
+  const taken = async (query = '') => (await api.request('GET', `/api/availability?date=2026-10-28${query}`))
+    .slots.filter(s => s.isBooked).map(s => s.time)
+
+  assert.equal((await book('long', '11:00')).status, 201)
+  assert.deepEqual(await taken(), ['11:00', '11:30'])
+  // A long service cannot start at 10:30 either: it would run into the 11:00 booking.
+  assert.deepEqual(await taken('&serviceId=long'), ['10:30', '11:00', '11:30'])
+  assert.deepEqual(await taken('&serviceId=test'), ['11:00', '11:30'])
+
+  assert.equal((await book('test', '11:30')).status, 409)
+  const overlap = await book('long', '10:30')
+  assert.equal(overlap.status, 409)
+  assert.match(overlap.message, /dolu/)
+  assert.equal((await book('test', '10:30')).status, 201)
+  assert.equal((await book('test', '12:00')).status, 201)
+  assert.equal(api.records.size, 3)
+})

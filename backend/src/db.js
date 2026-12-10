@@ -2,6 +2,7 @@ import admin from 'firebase-admin'
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { getAppointmentRetentionCutoff, isRetainedAppointment, purgePastAppointments } from './appointment-lifecycle.js'
+import { bookingConflictMessages, findBookingConflict } from './booking-slots.js'
 
 const defaultServices = [
   {
@@ -281,10 +282,16 @@ export async function createAppointment(appointment) {
   const ref = appointmentsCollection.doc(slotId)
 
   return firestore.runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(ref)
+    // Read the whole day inside the transaction: a longer service also needs the
+    // slots after its start, and an earlier long booking may already cover this one.
+    const daySnapshot = await transaction.get(appointmentsCollection.where('date', '==', appointment.date))
+    const conflict = findBookingConflict(
+      { time: appointment.time, serviceTime: appointment.serviceTime },
+      snapshotToArray(daySnapshot),
+    )
 
-    if (snapshot.exists && snapshot.data().status === 'booked') {
-      const error = new Error('Bu saat dolu. Lutfen baska bir saat secin.')
+    if (conflict) {
+      const error = new Error(bookingConflictMessages[conflict])
       error.code = 'SLOT_BOOKED'
       throw error
     }

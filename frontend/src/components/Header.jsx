@@ -6,7 +6,7 @@ import { FiMoon, FiSun } from 'react-icons/fi'
 function Header({ theme, onToggleTheme }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuLinks = [
-    { label: 'Hakkimizda', href: '/#next-section' },
+    { label: 'Hakkımızda', href: '/#next-section' },
     { label: 'Hizmetler', href: '/#randevu-al' },
     { label: 'Galeri', href: '/#galeri' },
     { label: 'İletişim', href: '/#iletisim' },
@@ -49,7 +49,7 @@ function Header({ theme, onToggleTheme }) {
   return (
     <header className="site-header">
       <a className="site-logo" href="/" aria-label="Ana sayfa">
-        <img src="/logo-v2.png" alt="Muhammed Barber" />
+        <img src="/logo-mark.svg" alt="Muhammed Barber" />
       </a>
 
       <div className="header-actions">
@@ -65,7 +65,7 @@ function Header({ theme, onToggleTheme }) {
       <button
         className="menu-button"
         type="button"
-        aria-label={isMenuOpen ? 'Menuyu kapat' : 'Menuyu ac'}
+        aria-label={isMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
         aria-expanded={isMenuOpen}
         onClick={() => setIsMenuOpen((current) => !current)}
       >
@@ -76,7 +76,7 @@ function Header({ theme, onToggleTheme }) {
       <nav className={`header-menu ${isMenuOpen ? 'is-open' : ''}`} aria-hidden={!isMenuOpen}>
         <div className="header-menu-content">
           <a className="menu-logo" href="/" aria-label="Ana sayfa">
-            <img src="/logo-v2.png" alt="Muhammed Barber" />
+            <img src="/logo-mark.svg" alt="Muhammed Barber" />
           </a>
 
           <div className="header-menu-links">

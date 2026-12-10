@@ -5,8 +5,8 @@ import { FaChevronRight } from 'react-icons/fa6'
 import Footer from '../components/Footer'
 import InfiniteSpiral from '../components/InfiniteSpiral'
 
-const heroImageMobile = '/hero-barber.jpg'
-const heroImageDesktop = '/hero-barber-pc.png'
+const heroImageMobile = '/hero-barber.webp'
+const heroImageDesktop = '/hero-barber-pc.webp'
 const revealProps = {
   initial: { opacity: 0, y: 34 },
   whileInView: { opacity: 1, y: 0 },
@@ -15,15 +15,14 @@ const revealProps = {
 }
 
 const images = [
-  { src: '/galery/1.jpg', alt: 'Muhammed Barber saç kesimi' },
-  { src: '/galery/2.jfif', alt: 'Muhammed Barber sakal tıraşı' },
-  { src: '/galery/3.jfif', alt: 'Muhammed Barber salon detayı' },
-  { src: '/galery/4.jfif', alt: 'Çankırı Merkez berber hizmeti' },
-  { src: '/galery/5.jfif', alt: 'Çankırı modern erkek kuaförü' },
-  { src: '/galery/6.jfif', alt: 'Profesyonel berber işçiliği' },
-  { src: '/galery/7.jfif', alt: 'Çankırı Merkez berber hizmeti' },
-  { src: '/galery/8.jfif', alt: 'Çankırı erkek kuaförü' },
-  { src: '/galery/6.jfif', alt: 'Profesyonel berber işçiliği' },
+  { src: '/galery/1.webp', alt: 'Muhammed Barber saç kesimi' },
+  { src: '/galery/2.webp', alt: 'Muhammed Barber sakal tıraşı' },
+  { src: '/galery/3.webp', alt: 'Muhammed Barber salon detayı' },
+  { src: '/galery/4.webp', alt: 'Çankırı Merkez berber hizmeti' },
+  { src: '/galery/5.webp', alt: 'Çankırı modern erkek kuaförü' },
+  { src: '/galery/6.webp', alt: 'Profesyonel berber işçiliği' },
+  { src: '/galery/7.webp', alt: 'Çankırı Merkez berber hizmeti' },
+  { src: '/galery/8.webp', alt: 'Çankırı erkek kuaförü' },
 ]
 
 const reviews = [
@@ -37,23 +36,23 @@ const reviews = [
   },
   {
     name: 'Mert Y.',
-    text: 'Detaylara cok dikkat ediyorlar. Randevu saatinde alindim, sonuc gercekten iyi.',
+    text: 'Detaylara çok dikkat ediyorlar. Randevu saatinde alındım, sonuç gerçekten iyi.',
   },
   {
     name: 'Caner D.',
-    text: 'Salonun enerjisi cok iyi. Hem sohbet hem iscilik ayni seviyede kaliteli.',
+    text: 'Salonun enerjisi çok iyi. Hem sohbet hem işçilik aynı seviyede kaliteli.',
   },
   {
     name: 'Ahmet S.',
-    text: 'Fade kesimde net cizgi ve temiz bitis istiyorsan adres belli.',
+    text: 'Fade kesimde net çizgi ve temiz bitiş istiyorsan adres belli.',
   },
   {
     name: 'Yusuf T.',
-    text: 'Sakal toparlama cok basariliydi. Yuz sekline gore calisiyorlar.',
+    text: 'Sakal toparlama çok başarılıydı. Yüz şekline göre çalışıyorlar.',
   },
   {
     name: 'Ozan B.',
-    text: 'Ilk kez gittim, artik randevumu buradan alirim. Cok temiz is.',
+    text: 'İlk kez gittim, artık randevumu buradan alırım. Çok temiz iş.',
   },
   {
     name: 'Kadir E.',
@@ -61,19 +60,19 @@ const reviews = [
   },
   {
     name: 'Furkan G.',
-    text: 'Detaylara takilan biri olarak soyluyorum, sonuc gercekten pismedi.',
+    text: 'Detaylara takılan biri olarak söylüyorum, sonuç gerçekten pişman etmedi.',
   },
   {
     name: 'Enes R.',
-    text: 'Hem hizli hem ozenli. En guzel tarafi da ne istedigini iyi anlamalari.',
+    text: 'Hem hızlı hem özenli. En güzel tarafı da ne istediğini iyi anlamaları.',
   },
   {
     name: 'Berk N.',
-    text: 'Fotografta gosterdigim modeli birebir yakaladilar. Elinize saglik.',
+    text: 'Fotoğrafta gösterdiğim modeli birebir yakaladılar. Elinize sağlık.',
   },
   {
     name: 'Alihan M.',
-    text: 'Koltuga oturunca isi bilen birine geldigin belli oluyor.',
+    text: 'Koltuğa oturunca işi bilen birine geldiğin belli oluyor.',
   },
 ]
 const defaultServices = [
@@ -90,19 +89,19 @@ const apiBaseUrl = import.meta.env.VITE_API_URL || ''
 const faqs = [
   {
     question: 'Randevu almak zorunlu mu?',
-    answer: 'Randevu almanizi oneririz. Musaitlik varsa randevusuz da yardimci oluruz.',
+    answer: 'Randevu almanızı öneririz. Müsaitlik varsa randevusuz da yardımcı oluruz.',
   },
   {
     question: 'Saç sakal işlemi ne kadar sürer?',
     answer: 'Saç ve sakal bakımı ortalama 50-60 dakika sürer. Seçilen modele göre süre değişebilir.',
   },
   {
-    question: 'Odeme nasil yapiliyor?',
-    answer: 'Salonda nakit veya kart ile odeme yapabilirsiniz.',
+    question: 'Ödeme nasıl yapılıyor?',
+    answer: 'Salonda nakit veya kart ile ödeme yapabilirsiniz.',
   },
   {
-    question: 'Cocuk kesimi yapiyor musunuz?',
-    answer: 'Evet, cocuk kesimi icin de randevu olusturabilirsiniz.',
+    question: 'Çocuk kesimi yapıyor musunuz?',
+    answer: 'Evet, çocuk kesimi için de randevu oluşturabilirsiniz.',
   },
 ]
 
@@ -199,7 +198,7 @@ function Home({ theme }) {
       message: '',
       kvkk: false,
     })
-    window.alert('Mesajiniz alindi. En kisa surede size donus yapilacak.')
+    window.alert('Mesajınız alındı. En kısa sürede size dönüş yapılacak.')
   }
 
   useEffect(() => {
@@ -208,7 +207,7 @@ function Home({ theme }) {
     fetch(`${apiBaseUrl}/api/services`)
       .then((response) => {
         if (!response.ok) {
-          throw new Error('Hizmetler alinamadi.')
+          throw new Error('Hizmetler alınamadı.')
         }
 
         return response.json()
@@ -265,8 +264,8 @@ function Home({ theme }) {
           </p>
         </div>
         <picture>
-          <source media="(min-width: 641px)" srcSet={theme === 'light' ? '/hero-barber-pc-light.png' : heroImageDesktop} />
-          <img className="hero-image" src={theme === 'light' ? '/hero-barber-light.png' : heroImageMobile} alt="Muhammed Barber Çankırı Merkez berber salonu" />
+          <source media="(min-width: 641px)" srcSet={theme === 'light' ? '/hero-barber-pc-light.webp' : heroImageDesktop} />
+          <img className="hero-image" src={theme === 'light' ? '/hero-barber-light.webp' : heroImageMobile} alt="Muhammed Barber Çankırı Merkez berber salonu" />
         </picture>
 
         <div className="mobile-hero-actions">
@@ -312,9 +311,9 @@ function Home({ theme }) {
         </div>
         <div className="selected-work-grid">
           {[
-            { src: '/galery/1.jpg', title: 'Doğal doku', detail: 'Klasik kesim, temiz geçişler', alt: 'Yandan görünen doğal dokulu saç kesimi' },
-            { src: '/galery/2.jfif', title: 'Net geçişler', detail: 'Özenle şekillenen bir stil', alt: 'Kısa saçta kademeli fade geçişi' },
-            { src: '/galery/3.jfif', title: 'Kişisel dokunuş', detail: 'Tarzını tamamlayan detaylar', alt: 'Ense bölgesinde çizgi tasarımlı saç kesimi' },
+            { src: '/galery/1.webp', title: 'Doğal doku', detail: 'Klasik kesim, temiz geçişler', alt: 'Yandan görünen doğal dokulu saç kesimi' },
+            { src: '/galery/2.webp', title: 'Net geçişler', detail: 'Özenle şekillenen bir stil', alt: 'Kısa saçta kademeli fade geçişi' },
+            { src: '/galery/3.webp', title: 'Kişisel dokunuş', detail: 'Tarzını tamamlayan detaylar', alt: 'Ense bölgesinde çizgi tasarımlı saç kesimi' },
           ].map((work) => (
             <a className="selected-work-card" href="#galeri" key={work.src}>
               <div className="selected-work-image">
@@ -367,19 +366,19 @@ function Home({ theme }) {
             <span className="section-kicker">Çankırı Merkez</span>
             <h2>Muhammed Barber</h2>
             <p>
-              Modern erkek bakimini guclu stil, temiz iscilik ve rahat bir salon
-              deneyimiyle bulusturuyoruz.
+              Modern erkek bakımını güçlü stil, temiz işçilik ve rahat bir salon
+              deneyimiyle buluşturuyoruz.
             </p>
           </motion.div>
 
           <div className="stats-grid">
             <motion.div className="stat-item" {...revealProps} transition={{ ...revealProps.transition, delay: 0.25 }}>
               <CountUp end={100} suffix="%" />
-              <span>Musteri memnuniyeti</span>
+              <span>Müşteri memnuniyeti</span>
             </motion.div>
             <motion.div className="stat-item" {...revealProps} transition={{ ...revealProps.transition, delay: 0.6 }}>
               <CountUp end={5} suffix="+" />
-              <span>Yillik deneyim</span>
+              <span>Yıllık deneyim</span>
             </motion.div>
             <motion.div className="stat-item" {...revealProps} transition={{ ...revealProps.transition, delay: 0.95 }}>
               <CountUp end={1} suffix=":1" />
@@ -413,8 +412,8 @@ function Home({ theme }) {
             viewport={{ once: true, amount: 0.45 }}
             transition={{ duration: 1.2, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
           >
-            Salon atmosferinden detaylara, sac ve sakal isciligimizin siyah beyaz
-            kareleri burada akiyor.
+            Salon atmosferinden detaylara, saç ve sakal işçiliğimizin siyah beyaz
+            kareleri burada akıyor.
           </motion.p>
         </div>
 
@@ -467,7 +466,7 @@ function Home({ theme }) {
               viewport={{ once: true, amount: 0.45 }}
               transition={{ duration: 1.25, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
             >
-              Koltugunu sec, stilini belirle
+              Koltuğunu seç, stilini belirle
             </motion.h2>
             <motion.p
               initial={{ opacity: 0, y: 26 }}
@@ -475,7 +474,7 @@ function Home({ theme }) {
               viewport={{ once: true, amount: 0.45 }}
               transition={{ duration: 1.2, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
             >
-              Yapilacak islemi sec, randevu sayfasinda sana uygun zamani tamamla.
+              Yapılacak işlemi seç, randevu sayfasında sana uygun zamanı belirle.
             </motion.p>
           </div>
 
@@ -510,10 +509,10 @@ function Home({ theme }) {
       <section className="contact-section" id="iletisim">
         <div className="contact-content">
           <motion.div className="contact-heading" {...revealProps}>
-            <h2>Bize ulas</h2>
+            <h2>Bize ulaş</h2>
             <FaPhoneAlt className="contact-phone-mark" aria-hidden="true" />
             <p>
-              Bir form doldur, en kisa surede sana donelim.
+              Bir form doldur, en kısa sürede sana dönelim.
             </p>
           </motion.div>
 
@@ -564,7 +563,7 @@ function Home({ theme }) {
                 <option>Randevu</option>
                 <option>Fiyat Bilgisi</option>
                 <option>Hizmetler</option>
-                <option>Diger</option>
+                <option>Diğer</option>
               </select>
             </label>
 
@@ -590,7 +589,7 @@ function Home({ theme }) {
                 <a href="/kvkk" target="_blank" rel="noreferrer">
                   KVKK Aydınlatma Metni
                 </a>
-                'ni okudum; bilgilerimin iletisim amaciyla islenmesini onayliyorum.
+                'ni okudum; bilgilerimin iletişim amacıyla işlenmesini onaylıyorum.
               </span>
             </label>
 
@@ -608,22 +607,15 @@ function Home({ theme }) {
             transition={{ duration: 1.1, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
             <a
-              href="https://yandex.com.tr/maps/org/demirbas_erkek_kuaforu/98280357783/?utm_medium=mapframe&utm_source=maps"
+              href="https://yandex.com.tr/maps/?rtext=~40.598715%2C33.617347&rtt=auto"
               target="_blank"
               rel="noreferrer"
             >
-              Demirbas Erkek Kuaforu
-            </a>
-            <a
-              href="https://yandex.com.tr/maps/103872/cankiri/category/barber_shop/239628851835/?utm_medium=mapframe&utm_source=maps"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Çankırı için berberler
+              Muhammed Barber · Yol tarifi al
             </a>
             <iframe
-              src="https://yandex.com.tr/map-widget/v1/org/demirbas_erkek_kuaforu/98280357783/?ll=33.617347%2C40.598715&z=17"
-              title="Demirbas Erkek Kuaforu harita"
+              src="https://yandex.com.tr/map-widget/v1/?ll=33.617347%2C40.598715&z=17&pt=33.617347%2C40.598715%2Cpm2blm"
+              title="Muhammed Barber konum haritası"
               loading="lazy"
               allowFullScreen
             />

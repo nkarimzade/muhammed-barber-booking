@@ -64,7 +64,7 @@ function getDateOptions(baseDate = new Date()) {
 
     return {
       value: formatLocalDate(date),
-      weekday: index === 0 ? 'Bugun' : weekdayFormatter.format(date),
+      weekday: index === 0 ? 'Bugün' : weekdayFormatter.format(date),
       day: date.getDate(),
       month: monthFormatter.format(date),
       isSunday: date.getDay() === 0,
@@ -110,6 +110,7 @@ function Randevu() {
   }, [])
 
   const todayString = formatLocalDate(currentTime)
+  const selectedServiceId = selectedService?.id || ''
   const isPastSlot = (time) => isPastAppointmentSlot(selectedDate, time, currentTime)
 
   const dateOptions = useMemo(() => getDateOptions(currentTime), [todayString])
@@ -141,7 +142,7 @@ function Randevu() {
     fetch(`${apiBaseUrl}/api/services`)
       .then((response) => {
         if (!response.ok) {
-          throw new Error('Hizmetler alinamadi.')
+          throw new Error('Hizmetler alınamadı.')
         }
 
         return response.json()
@@ -186,7 +187,7 @@ function Randevu() {
     fetch(`${apiBaseUrl}/api/closed-days`)
       .then((response) => {
         if (!response.ok) {
-          throw new Error('Kapali gunler alinamadi.')
+          throw new Error('Kapalı günler alınamadı.')
         }
 
         return response.json()
@@ -232,10 +233,10 @@ function Randevu() {
 
     setIsAvailabilityLoading(true)
 
-    fetch(`${apiBaseUrl}/api/availability?date=${selectedDate}`)
+    fetch(`${apiBaseUrl}/api/availability?date=${selectedDate}&serviceId=${encodeURIComponent(selectedServiceId)}`)
       .then((response) => {
         if (!response.ok) {
-          throw new Error('Musaitlik alinamadi.')
+          throw new Error('Müsaitlik alınamadı.')
         }
 
         return response.json()
@@ -263,7 +264,7 @@ function Randevu() {
     return () => {
       isMounted = false
     }
-  }, [selectedDate])
+  }, [selectedDate, selectedServiceId])
 
   useEffect(() => {
     if (selectedTime && isPastSlot(selectedTime)) {
@@ -273,7 +274,7 @@ function Randevu() {
 
   const createAppointment = async () => {
     if (!isCustomerPhoneValid) {
-      setAppointmentError('Telefon numarasi 5xx xxx xx xx formatinda olmali.')
+      setAppointmentError('Telefon numarası 5xx xxx xx xx formatında olmalı.')
       return
     }
 
@@ -485,7 +486,7 @@ function Randevu() {
                     <strong>{selectedService.name}</strong>
                   </div>
                   <div>
-                    <span>Fiyat / sure</span>
+                    <span>Fiyat / süre</span>
                     <strong>
                       {selectedService.price} - {selectedService.time}
                     </strong>
@@ -520,7 +521,7 @@ function Randevu() {
                       autoComplete="name"
                       value={customerName}
                       onChange={(event) => setCustomerName(event.target.value)}
-                      placeholder="Adinizi ve soyadinizi yazin"
+                      placeholder="Adınızı ve soyadınızı yazın"
                       required
                     />
                   </label>
@@ -536,13 +537,13 @@ function Randevu() {
                         placeholder="5xx xxx xx xx"
                         inputMode="numeric"
                         pattern="5[0-9]{2} [0-9]{3} [0-9]{2} [0-9]{2}"
-                        title="5xx xxx xx xx formatinda girin"
+                        title="5xx xxx xx xx formatında girin"
                         aria-invalid={customerPhone ? !isCustomerPhoneValid : undefined}
                         required
                       />
                     </div>
                     <small className={`phone-format-hint ${customerPhone && !isCustomerPhoneValid ? 'is-invalid' : ''}`}>
-                      5xx xxx xx xx formatinda olmalidir.
+                      5xx xxx xx xx formatında olmalıdır.
                     </small>
                   </label>
                   <label>
@@ -550,7 +551,7 @@ function Randevu() {
                     <textarea
                       value={customerNote}
                       onChange={(event) => setCustomerNote(event.target.value)}
-                      placeholder="Eklemek istediginiz bir sey var mi?"
+                      placeholder="Eklemek istediğiniz bir şey var mı?"
                     />
                   </label>
 
@@ -564,7 +565,7 @@ function Randevu() {
                       <a href="/kvkk" target="_blank" rel="noreferrer">
                         KVKK Aydınlatma Metni
                       </a>
-                      ni okudum; bilgilerimin randevu amaciyla islenmesini onayliyorum.
+                      'ni okudum; bilgilerimin randevu amacıyla işlenmesini onaylıyorum.
                     </span>
                   </label>
                 </div>
@@ -580,10 +581,10 @@ function Randevu() {
                 exit={{ opacity: 0, x: -28 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               >
-                <span>Tamamlandi</span>
-                <h2>Randevun Alindi</h2>
+                <span>Tamamlandı</span>
+                <h2>Randevun Alındı</h2>
                 <p>
-                  {createdAppointment?.customerName || customerName}, {selectedDateLabel} tarihinde saat {selectedTime} icin
+                  {createdAppointment?.customerName || customerName}, {selectedDateLabel} tarihinde saat {selectedTime} için
                   randevu talebin oluşturuldu.
                 </p>
                 <div className="appointment-number-id">
@@ -629,7 +630,7 @@ function Randevu() {
                 >
                   {isSubmitting ? (
                     <>
-                      Tamamlaniyor
+                      Tamamlanıyor
                       <FaSpinner className="wizard-spinner" aria-hidden="true" />
                     </>
                   ) : (

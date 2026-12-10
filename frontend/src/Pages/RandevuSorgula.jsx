@@ -54,7 +54,7 @@ function RandevuSorgula() {
     event.preventDefault()
 
     if (!canSearch) {
-      setError('Randevunu sorgulamak icin numarani 5xx xxx xx xx formatinda yaz.')
+      setError('Randevunu sorgulamak için numaranı 5xx xxx xx xx formatında yaz.')
       return
     }
 
@@ -70,7 +70,7 @@ function RandevuSorgula() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.message || 'Randevu sorgulanamadi.')
+        throw new Error(data.message || 'Randevu sorgulanamadı.')
       }
 
       setNow(Date.now())
@@ -87,7 +87,7 @@ function RandevuSorgula() {
 
   const openCancelDialog = (appointment) => {
     if (!appointment?.id || !lookupNumberId) {
-      setError('Randevuyu iptal etmek icin once numaranla sorgulama yap.')
+      setError('Randevuyu iptal etmek için önce numaranla sorgulama yap.')
       return
     }
 
@@ -167,7 +167,7 @@ function RandevuSorgula() {
                 autoComplete="tel"
                 inputMode="numeric"
                 pattern="5[0-9]{2} [0-9]{3} [0-9]{2} [0-9]{2}"
-                title="5xx xxx xx xx formatinda girin"
+                title="5xx xxx xx xx formatında girin"
                 aria-invalid={numberId ? !isNumberIdValid : undefined}
                 aria-describedby="lookup-phone-hint"
                 required
@@ -247,7 +247,7 @@ function RandevuSorgula() {
                         disabled={cancellingAppointmentId === appointment.id}
                       >
                         <FaXmark aria-hidden="true" />
-                        {cancellingAppointmentId === appointment.id ? 'Iptal ediliyor' : 'Randevuyu iptal et'}
+                        {cancellingAppointmentId === appointment.id ? 'İptal ediliyor' : 'Randevuyu iptal et'}
                       </button>
                     </div>
                   )}
@@ -283,10 +283,10 @@ function RandevuSorgula() {
               </p>
               <div className="lookup-modal-actions">
                 <button type="button" className="lookup-modal-secondary" onClick={closeCancelDialog} disabled={Boolean(cancellingAppointmentId)}>
-                  Vazgec
+                  Vazgeç
                 </button>
                 <button type="button" className="lookup-modal-danger" onClick={cancelAppointment} disabled={Boolean(cancellingAppointmentId)}>
-                  {cancellingAppointmentId ? 'Iptal ediliyor' : 'Iptal et'}
+                  {cancellingAppointmentId ? 'İptal ediliyor' : 'İptal et'}
                 </button>
               </div>
             </div>

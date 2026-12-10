@@ -2,9 +2,9 @@ import { FaAngleUp, FaInstagram, FaPhoneAlt } from 'react-icons/fa'
 
 const footerLinks = [
   {
-    title: 'Kesfet',
+    title: 'Keşfet',
     links: [
-      { label: 'Hakkimizda', href: '#next-section' },
+      { label: 'Hakkımızda', href: '#next-section' },
       { label: 'Galeri', href: '#galeri' },
       { label: 'Randevu Al', href: '/randevu' },
     ],
@@ -54,7 +54,7 @@ function Footer() {
           <div className="footer-contact">
             <span>İletişim</span>
             <p>Çankırı Merkez</p>
-            <p>Pzt-Cmt 10:00-21:00 - Paz Kapali</p>
+            <p>Pzt-Cmt 10:00-21:00 - Paz Kapalı</p>
             <a href="tel:+905364159742">+90 536 415 97 42</a>
           </div>
 
@@ -72,7 +72,7 @@ function Footer() {
 
         <div className="footer-meta">
           <span>&copy; 2026 Muhammed Barber</span>
-          <a href="#top" aria-label="Sayfanin basina don">
+          <a href="#top" aria-label="Sayfanın başına dön">
             <FaAngleUp aria-hidden="true" />
           </a>
         </div>
@@ -81,9 +81,9 @@ function Footer() {
           Muhammed <span>Barber</span>
         </strong>
 
-        <a className="footer-credit" href="https://nasibkarimzade.vercel.app/" target="_blank" rel="noreferrer">
+        <a className="footer-credit" href="https://zzephra.com/" target="_blank" rel="noreferrer">
           <span>Design &amp; development</span>
-          <strong>nK</strong>
+          <img className="footer-credit-logo" src="https://zzephra.com/logo.png" alt="Zzephra" width="20" height="20" loading="lazy" />
           <svg className="footer-credit-arrow" width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

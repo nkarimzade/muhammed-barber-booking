@@ -297,7 +297,7 @@ function Admin() {
   }
 
   const updateService = async (service) => {
-    setStatus('Fiyat guncelleniyor...')
+    setStatus('Fiyat güncelleniyor...')
 
     try {
       const response = await fetch(`${apiBaseUrl}/api/admin/services/${service.id}`, {
@@ -311,14 +311,14 @@ function Admin() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.message || 'Hizmet guncellenemedi.')
+        throw new Error(data.message || 'Hizmet güncellenemedi.')
       }
 
       setDashboard((current) => ({
         ...current,
         services: current.services.map((item) => (item.id === data.service.id ? data.service : item)),
       }))
-      setStatus('Fiyat guncellendi.')
+      setStatus('Fiyat güncellendi.')
     } catch (error) {
       setStatus(error.message)
     }
@@ -326,7 +326,7 @@ function Admin() {
 
   const closeSelectedDay = async (event) => {
     event.preventDefault()
-    setStatus('Gun kapatiliyor...')
+    setStatus('Gün kapatılıyor...')
 
     try {
       const response = await fetch(`${apiBaseUrl}/api/admin/closed-days`, {
@@ -340,12 +340,12 @@ function Admin() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.message || 'Gun kapatilamadi.')
+        throw new Error(data.message || 'Gün kapatılamadı.')
       }
 
       setClosedDayNote('')
       await loadDashboard()
-      setStatus('Gun randevuya kapatildi.')
+      setStatus('Gün randevuya kapatıldı.')
     } catch (error) {
       setStatus(error.message)
     }
@@ -390,7 +390,7 @@ function Admin() {
 
   const closeSelectedSlot = async (event) => {
     event.preventDefault()
-    setStatus('Saat kapatiliyor...')
+    setStatus('Saat kapatılıyor...')
 
     try {
       const response = await fetch(`${apiBaseUrl}/api/admin/blocked-slots`, {
@@ -404,12 +404,12 @@ function Admin() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.message || 'Saat kapatilamadi.')
+        throw new Error(data.message || 'Saat kapatılamadı.')
       }
 
       setBlockedSlotNote('')
       await loadDashboard()
-      setStatus('Saat randevuya kapatildi.')
+      setStatus('Saat randevuya kapatıldı.')
     } catch (error) {
       setStatus(error.message)
     }
@@ -585,7 +585,7 @@ function Admin() {
   }
 
   const downloadDailyPdf = async () => {
-    setStatus('PDF hazirlaniyor...')
+    setStatus('PDF hazırlanıyor...')
 
     try {
       const response = await fetch(`${apiBaseUrl}/api/admin/appointments/pdf?date=${selectedDate}`, {
@@ -626,7 +626,7 @@ function Admin() {
 
   const createNewService = async (event) => {
     event.preventDefault()
-    setStatus('Islem ekleniyor...')
+    setStatus('İşlem ekleniyor...')
 
     try {
       const response = await fetch(`${apiBaseUrl}/api/admin/services`, {
@@ -640,7 +640,7 @@ function Admin() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.message || 'Islem eklenemedi.')
+        throw new Error(data.message || 'İşlem eklenemedi.')
       }
 
       setDashboard((current) => ({
@@ -648,7 +648,7 @@ function Admin() {
         services: [...current.services, data.service],
       }))
       setNewService({ name: '', price: '', time: '', detail: '' })
-      setStatus('Yeni islem eklendi.')
+      setStatus('Yeni işlem eklendi.')
     } catch (error) {
       setStatus(error.message)
     }
@@ -710,7 +710,7 @@ function Admin() {
         <form className="admin-login-card" onSubmit={login}>
           <div className="admin-login-header">
             <div className="admin-login-logo-wrap">
-              <img className="admin-login-logo" src="/logo-v2.png" alt="Muhammed Barber logo" />
+              <img className="admin-login-logo" src="/favicon.svg" alt="Muhammed Barber logo" />
             </div>
             <span className="admin-login-badge">Yönetici Girişi</span>
             <h1>Muhammed Barber</h1>
@@ -782,14 +782,14 @@ function Admin() {
           className="admin-mobile-menu-button"
           type="button"
           onClick={() => setIsSidebarOpen((current) => !current)}
-          aria-label={isSidebarOpen ? 'Menuyu kapat' : 'Menuyu ac'}
+          aria-label={isSidebarOpen ? 'Menüyü kapat' : 'Menüyü aç'}
           aria-expanded={isSidebarOpen}
         >
           {isSidebarOpen ? <FaXmark aria-hidden="true" /> : <FaBars aria-hidden="true" />}
         </button>
 
         <div className="admin-mobile-brand">
-          <img className="admin-brand-logo" src="/logo-v2.png" alt="Muhammed Barber logo" />
+          <img className="admin-brand-logo" src="/favicon.svg" alt="Muhammed Barber logo" />
           <strong>Muhammed Barber</strong>
         </div>
       </header>
@@ -798,12 +798,12 @@ function Admin() {
         className="admin-sidebar-backdrop"
         type="button"
         onClick={() => setIsSidebarOpen(false)}
-        aria-label="Menuyu kapat"
+        aria-label="Menüyü kapat"
       />
 
       <aside className="admin-dashboard-sidebar">
         <div className="admin-sidebar-brand">
-          <img className="admin-brand-logo" src="/logo-v2.png" alt="Muhammed Barber logo" />
+          <img className="admin-brand-logo" src="/favicon.svg" alt="Muhammed Barber logo" />
           <div>
             <strong>Muhammed Barber</strong>
             <span>Admin Dashboard</span>
@@ -842,7 +842,7 @@ function Admin() {
             <p>{currentSection.description}</p>
           </div>
           {(isDashboardLoading || isStatusLoading) && (
-            <div className="admin-status-skeleton admin-skeleton" aria-label="Yukleniyor" />
+            <div className="admin-status-skeleton admin-skeleton" aria-label="Yükleniyor" />
           )}
           {status && !isStatusLoading && !isDashboardLoading && (
             <p className="admin-status">
@@ -916,7 +916,7 @@ function Admin() {
                 <thead>
                   <tr>
                     <th>Saat</th>
-                    <th>Musteri</th>
+                    <th>Müşteri</th>
                     <th>Telefon</th>
                     <th>Hizmet</th>
                     <th>Not</th>
@@ -927,7 +927,7 @@ function Admin() {
                   {dashboard.appointments.length === 0 && (
                     <tr className="admin-empty-row">
                       <td colSpan="6" style={{padding:"10px"}} className="admin-empty-cell">
-                        Bu tarih icin randevu yok.
+                        Bu tarih için randevu yok.
                       </td>
                     </tr>
                   )}
@@ -936,7 +936,7 @@ function Admin() {
                       <td data-label="Saat" className="admin-time-cell">
                         {appointment.time}
                       </td>
-                      <td data-label="Musteri">
+                      <td data-label="Müşteri">
                         <strong>{appointment.customerName}</strong>
                       </td>
                       <td data-label="Telefon">

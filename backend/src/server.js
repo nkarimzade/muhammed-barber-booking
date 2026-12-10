@@ -2,6 +2,7 @@ import { createAppointmentsPdf } from './appointments-pdf.js'
 import http from 'node:http'
 import './env.js'
 import { getAppointmentCutoff, isUpcomingAppointment } from './appointment-lifecycle.js'
+import { bookingConflictMessages, findBookingConflict, getBookedTimes, timeSlots } from './booking-slots.js'
 import {
   blockPhone,
   blockSlot,
@@ -20,8 +21,6 @@ import {
   getServices,
   isDayClosed,
   isPhoneBlocked,
-  isSlotBlocked,
-  isTimeBooked,
   normalizePhone,
   openDay,
   unblockPhone,
@@ -41,31 +40,6 @@ function cleanUpAppointments() {
   }
   return appointmentCleanup
 }
-
-const timeSlots = [
-  '10:00',
-  '10:30',
-  '11:00',
-  '11:30',
-  '12:00',
-  '12:30',
-  '13:00',
-  '13:30',
-  '14:00',
-  '14:30',
-  '15:00',
-  '15:30',
-  '16:00',
-  '16:30',
-  '17:00',
-  '17:30',
-  '18:00',
-  '18:30',
-  '19:00',
-  '19:30',
-  '20:00',
-  '20:30',
-]
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
@@ -162,21 +136,25 @@ async function handleRequest(request, response) {
 
   if (request.method === 'GET' && url.pathname === '/api/availability') {
     const date = normalizeText(url.searchParams.get('date'))
+    const serviceId = normalizeText(url.searchParams.get('serviceId'))
 
     if (!isDate(date)) {
-      sendJson(response, 400, { message: 'Gecerli bir tarih gonderin.' })
+      sendJson(response, 400, { message: 'Geçerli bir tarih gönderin.' })
       return
     }
 
     const isClosed = isSunday(date) || (await isDayClosed(date))
     const appointments = await getAppointments(date)
     const blockedSlots = await getBlockedSlots(date)
-    const bookedTimes = new Set(
-      appointments
-        .filter((appointment) => appointment.status === 'booked')
-        .map((appointment) => appointment.time),
-    )
-    const blockedTimes = new Set(blockedSlots.map((slot) => slot.time))
+    // A long service keeps the slots after its start busy as well.
+    const bookedTimes = getBookedTimes(appointments)
+    const blockedTimes = blockedSlots.map((slot) => slot.time)
+    // With a service chosen, a start is only free when the whole service fits before the next booking.
+    const service = serviceId ? (await getServices()).find((item) => item.id === serviceId) : null
+    const isTaken = (time) =>
+      service
+        ? Boolean(findBookingConflict({ time, serviceTime: service.time }, appointments, blockedTimes))
+        : bookedTimes.has(time) || blockedTimes.includes(time)
     const cutoff = getAppointmentCutoff()
 
     sendJson(response, 200, {
@@ -184,7 +162,7 @@ async function handleRequest(request, response) {
       isClosed,
       slots: timeSlots.map((time) => ({
         time,
-        isBooked: isClosed || bookedTimes.has(time) || blockedTimes.has(time) || !isUpcomingAppointment({ date, time }, cutoff),
+        isBooked: isClosed || isTaken(time) || !isUpcomingAppointment({ date, time }, cutoff),
       })),
     })
     return
@@ -194,7 +172,7 @@ async function handleRequest(request, response) {
     const numberId = normalizePhone(url.searchParams.get('numberId') || url.searchParams.get('phone'))
 
     if (!isNumberId(numberId)) {
-      sendJson(response, 400, { message: 'Telefon numarasi 5xx xxx xx xx formatinda olmali.' })
+      sendJson(response, 400, { message: 'Telefon numarası 5xx xxx xx xx formatında olmalı.' })
       return
     }
 
@@ -217,14 +195,14 @@ async function handleRequest(request, response) {
     }
 
     if (!isNumberId(numberId)) {
-      sendJson(response, 400, { message: 'Telefon numarasi 5xx xxx xx xx formatinda olmali.' })
+      sendJson(response, 400, { message: 'Telefon numarası 5xx xxx xx xx formatında olmalı.' })
       return
     }
 
     const result = await deleteAppointmentForNumberId(appointmentId, numberId)
 
     if (result.status === 'not-found') {
-      sendJson(response, 404, { message: 'Randevu bulunamadi.' })
+      sendJson(response, 404, { message: 'Randevu bulunamadı.' })
       return
     }
 
@@ -250,7 +228,7 @@ async function handleRequest(request, response) {
     const service = services.find((item) => item.id === serviceId)
 
     if (!service || !isDate(date) || !timeSlots.includes(time) || !customerName || !isNumberId(numberId)) {
-      sendJson(response, 400, { message: 'Randevu bilgileri eksik veya hatali.' })
+      sendJson(response, 400, { message: 'Randevu bilgileri eksik veya yanlış.' })
       return
     }
 
@@ -265,22 +243,23 @@ async function handleRequest(request, response) {
     }
 
     if (isSunday(date) || (await isDayClosed(date))) {
-      sendJson(response, 409, { message: 'Bu gun randevuya kapali.' })
+      sendJson(response, 409, { message: 'Bu gün randevuya kapalı.' })
       return
     }
 
     if (await isPhoneBlocked(numberId)) {
-      sendJson(response, 403, { message: 'Bu telefon numarasi ile randevu alinamaz.' })
+      sendJson(response, 403, { message: 'Bu telefon numarası ile randevu alınamaz.' })
       return
     }
 
-    if (await isTimeBooked(date, time)) {
-      sendJson(response, 409, { message: 'Bu saat dolu. Lutfen baska bir saat secin.' })
-      return
-    }
+    const conflict = findBookingConflict(
+      { time, serviceTime: service.time },
+      await getAppointments(date),
+      (await getBlockedSlots(date)).map((slot) => slot.time),
+    )
 
-    if (await isSlotBlocked(date, time)) {
-      sendJson(response, 409, { message: 'Bu saat randevuya kapali.' })
+    if (conflict) {
+      sendJson(response, 409, { message: bookingConflictMessages[conflict] })
       return
     }
 
@@ -334,7 +313,7 @@ async function handleRequest(request, response) {
       const date = normalizeText(url.searchParams.get('date'))
 
       if (!isDate(date)) {
-        sendJson(response, 400, { message: 'Gecerli bir tarih gonderin.' })
+        sendJson(response, 400, { message: 'Geçerli bir tarih gönderin.' })
         return
       }
 
@@ -355,7 +334,7 @@ async function handleRequest(request, response) {
       const appointment = await deleteAppointment(appointmentId)
 
       if (!appointment) {
-        sendJson(response, 404, { message: 'Randevu bulunamadi.' })
+        sendJson(response, 404, { message: 'Randevu bulunamadı.' })
         return
       }
 
@@ -371,14 +350,14 @@ async function handleRequest(request, response) {
       const detail = normalizeText(body.detail)
 
       if (!name || !price || !time) {
-        sendJson(response, 400, { message: 'Islem adi, fiyat ve sure gerekli.' })
+        sendJson(response, 400, { message: 'İşlem adı, fiyat ve süre gerekli.' })
         return
       }
 
       const service = await createService({ name, price, time, detail })
 
       if (!service) {
-        sendJson(response, 409, { message: 'Bu islem eklenemedi. Lutfen tekrar deneyin.' })
+        sendJson(response, 409, { message: 'Bu işlem eklenemedi. Lütfen tekrar deneyin.' })
         return
       }
 
@@ -391,7 +370,7 @@ async function handleRequest(request, response) {
       const service = await deleteService(serviceId)
 
       if (!service) {
-        sendJson(response, 404, { message: 'Hizmet bulunamadi.' })
+        sendJson(response, 404, { message: 'Hizmet bulunamadı.' })
         return
       }
 
@@ -412,7 +391,7 @@ async function handleRequest(request, response) {
       const service = await updateService(serviceId, updates)
 
       if (!service) {
-        sendJson(response, 404, { message: 'Hizmet bulunamadi.' })
+        sendJson(response, 404, { message: 'Hizmet bulunamadı.' })
         return
       }
 
@@ -425,7 +404,7 @@ async function handleRequest(request, response) {
       const date = normalizeText(body.date)
 
       if (!isDate(date)) {
-        sendJson(response, 400, { message: 'Gecerli bir tarih gonderin.' })
+        sendJson(response, 400, { message: 'Geçerli bir tarih gönderin.' })
         return
       }
 
@@ -437,7 +416,7 @@ async function handleRequest(request, response) {
       const date = decodeURIComponent(url.pathname.replace('/api/admin/closed-days/', ''))
 
       if (!isDate(date)) {
-        sendJson(response, 400, { message: 'Gecerli bir tarih gonderin.' })
+        sendJson(response, 400, { message: 'Geçerli bir tarih gönderin.' })
         return
       }
 
@@ -452,7 +431,7 @@ async function handleRequest(request, response) {
       const time = normalizeText(body.time)
 
       if (!isDate(date) || !timeSlots.includes(time)) {
-        sendJson(response, 400, { message: 'Gecerli tarih ve saat gonderin.' })
+        sendJson(response, 400, { message: 'Geçerli tarih ve saat gönderin.' })
         return
       }
 
@@ -464,7 +443,7 @@ async function handleRequest(request, response) {
       const slotId = decodeURIComponent(url.pathname.replace('/api/admin/blocked-slots/', ''))
 
       if (!slotId) {
-        sendJson(response, 400, { message: 'Saat kaydi gerekli.' })
+        sendJson(response, 400, { message: 'Saat kaydı gerekli.' })
         return
       }
 
@@ -478,7 +457,7 @@ async function handleRequest(request, response) {
       const phone = normalizePhone(body.phone)
 
       if (!phone) {
-        sendJson(response, 400, { message: 'Telefon numarasi gerekli.' })
+        sendJson(response, 400, { message: 'Telefon numarası gerekli.' })
         return
       }
 
@@ -495,13 +474,13 @@ async function handleRequest(request, response) {
     }
   }
 
-  sendJson(response, 404, { message: 'Endpoint bulunamadi.' })
+  sendJson(response, 404, { message: 'Endpoint bulunamadı.' })
 }
 
 const server = http.createServer((request, response) => {
   handleRequest(request, response).catch((error) => {
     console.error(error)
-    sendJson(response, 500, { message: 'Sunucu hatasi.' })
+    sendJson(response, 500, { message: 'Sunucu hatası.' })
   })
 })
 

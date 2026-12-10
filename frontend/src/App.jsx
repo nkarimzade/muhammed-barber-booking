@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import './theme.css'
 import './design-revision.css'
@@ -17,21 +17,22 @@ import NotFound from './Pages/NotFound'
 
 const loaderWords = ['Muhammed', 'Barber']
 const loaderText = loaderWords.join(' ')
+const loaderSeenKey = 'brandLoaderShown'
 
 function PageLoader({ onComplete }) {
   const words = useMemo(() => loaderWords.map((word) => word.split('')), [])
 
   useEffect(() => {
-    const timer = window.setTimeout(onComplete, 3300)
+    const timer = window.setTimeout(onComplete, 1800)
     return () => window.clearTimeout(timer)
   }, [onComplete])
 
   return (
-    <div className="page-loader" aria-label="Sayfa yukleniyor">
+    <div className="page-loader" aria-label="Sayfa yükleniyor">
       <div className="loader-progress" aria-hidden="true" />
       <div className="loader-inner">
         <div className="loader-logo-frame">
-          <img className="loader-logo" src="/logo-v2.png" alt="Muhammed Barber logo" />
+          <img className="loader-logo" src="/logo-mark.svg" alt="Muhammed Barber logo" />
         </div>
         <strong className="loader-brand" aria-label={loaderText}>
           {words.map((letters, wordIndex) => {
@@ -43,7 +44,7 @@ function PageLoader({ onComplete }) {
                   <span
                     className="loader-letter"
                     key={`${letter}-${letterIndex}`}
-                    style={{ animationDelay: `${0.5 + (previousLetterCount + letterIndex) * 0.065}s` }}
+                    style={{ animationDelay: `${0.2 + (previousLetterCount + letterIndex) * 0.03}s` }}
                     aria-hidden="true"
                   >
                     {letter}
@@ -62,15 +63,23 @@ function App() {
   const { theme, toggleTheme } = useTheme()
   const location = useLocation()
   const isAdminPage = location.pathname.startsWith('/admin')
+  // The intro plays once per visit; links between pages are full page loads.
   const [hasLoaderCompleted, setHasLoaderCompleted] = useState(() => {
-    if (isAdminPage) return true
-    return sessionStorage.getItem('brandLoaderShown') === 'true'
+    try {
+      return sessionStorage.getItem(loaderSeenKey) === 'true'
+    } catch {
+      return false
+    }
   })
   const shouldShowLoader = !isAdminPage && !hasLoaderCompleted
-  const completeLoader = () => {
-    sessionStorage.setItem('brandLoaderShown', 'true')
+  const completeLoader = useCallback(() => {
+    try {
+      sessionStorage.setItem(loaderSeenKey, 'true')
+    } catch {
+      // Private browsing may refuse storage; the intro then simply replays.
+    }
     setHasLoaderCompleted(true)
-  }
+  }, [])
 
   return (
     <>
