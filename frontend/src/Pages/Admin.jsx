@@ -130,6 +130,7 @@ function Admin() {
     blockedPhones: [],
     appointments: [],
   })
+  const [allAppointments, setAllAppointments] = useState([])
   const [selectedDate, setSelectedDate] = useState(formatLocalDate(new Date()))
   const [selectedSlotTime, setSelectedSlotTime] = useState(timeSlots[0])
   const [blockedSlotNote, setBlockedSlotNote] = useState('')
@@ -231,6 +232,18 @@ function Admin() {
   useEffect(() => {
     loadDashboard()
   }, [loadDashboard, location.pathname])
+
+  // Every day's bookings, for the week chart only. Without a date the server sends them all; if this fails the chart
+  // still shows the chosen day.
+  useEffect(() => {
+    if (!isAuthenticated || currentPath !== '/admin') return undefined
+    const request = new AbortController()
+    fetch(`${apiBaseUrl}/api/admin/dashboard`, { headers: authHeaders, signal: request.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => data && setAllAppointments(data.appointments || []))
+      .catch(() => {})
+    return () => request.abort()
+  }, [authHeaders, isAuthenticated, currentPath, dashboard.appointments])
 
   const login = async (event) => {
     event.preventDefault()
@@ -855,6 +868,7 @@ function Admin() {
         {currentPath === '/admin' && (
           <AdminDay
             dashboard={dashboard}
+            week={allAppointments}
             selectedDate={selectedDate}
             isLoading={isDashboardLoading}
             onSelectDate={setSelectedDate}
