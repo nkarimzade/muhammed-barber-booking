@@ -88,6 +88,14 @@ const apiBaseUrl = import.meta.env.VITE_API_URL || ''
 
 const faqs = [
   {
+    question: "Muhammed Barber Çankırı'da nerede?",
+    answer: "Çankırı Merkez'deyiz. Bu sayfadaki haritadan yol tarifi alabilir ya da 0536 415 97 42 numarasından bizi arayabilirsin.",
+  },
+  {
+    question: 'Hangi günler ve saatler açıksınız?',
+    answer: 'Pazartesiden cumartesiye 10:00-21:00 arası açığız. Pazar günleri kapalıyız.',
+  },
+  {
     question: 'Randevu almak zorunlu mu?',
     answer: 'Randevu almanızı öneririz. Müsaitlik varsa randevusuz da yardımcı oluruz.',
   },
@@ -106,7 +114,8 @@ const faqs = [
 ]
 
 function CountUp({ end, suffix = '', prefix = '' }) {
-  const [value, setValue] = useState(0)
+  // The finished number is in the page itself; it counts up once it is seen.
+  const [value, setValue] = useState(end)
   const [hasStarted, setHasStarted] = useState(false)
   const ref = useRef(null)
 
@@ -251,21 +260,15 @@ function Home({ theme }) {
         <h1 className="mobile-hero-title">
           <span className="hero-name">
             Muhammed
-          </span>
+          </span>{' '}
           <span className="hero-script">
             Barber
-          </span>
+          </span>{' '}
+          <span className="hero-place">Çankırı Merkez berber</span>
         </h1>
-        <div className="seo-content">
-          <h2>Muhammed Barber Çankırı Merkez Berber</h2>
-          <p>
-            Muhammed Barber, Çankırı Merkez'de erkek saç kesimi, sakal tıraşı,
-            saç şekillendirme, fade kesim, damat bakımı ve online berber randevusu hizmetleri sunar.
-          </p>
-        </div>
         <picture>
           <source media="(min-width: 641px)" srcSet={theme === 'light' ? '/hero-barber-pc-light.webp' : heroImageDesktop} />
-          <img className="hero-image" src={theme === 'light' ? '/hero-barber-light.webp' : heroImageMobile} alt="Muhammed Barber Çankırı Merkez berber salonu" />
+          <img className="hero-image" fetchPriority="high" src={theme === 'light' ? '/hero-barber-light.webp' : heroImageMobile} alt="Muhammed Barber Çankırı Merkez berber salonu" />
         </picture>
 
         <div className="mobile-hero-actions">
@@ -364,10 +367,12 @@ function Home({ theme }) {
         <div className="about-content">
           <motion.div className="about-copy" {...revealProps}>
             <span className="section-kicker">Çankırı Merkez</span>
-            <h2>Muhammed Barber</h2>
+            <h2>Çankırı'da berberin</h2>
             <p>
-              Modern erkek bakımını güçlü stil, temiz işçilik ve rahat bir salon
-              deneyimiyle buluşturuyoruz.
+              Muhammed Barber, Çankırı Merkez'de erkek berberi. <a href="/sac-kesimi">Saç kesimi ve fade</a>,{' '}
+              <a href="/sakal-tirasi">sakal tıraşı</a>, <a href="/damat-tirasi">damat tıraşı</a> ve{' '}
+              <a href="/cocuk-sac-kesimi">çocuk saç kesimi</a> yapıyoruz. Pazartesiden cumartesiye 10:00-21:00
+              arası açığız; boş saatleri görüp <a href="/randevu">randevunu internetten</a> alabilirsin.
             </p>
           </motion.div>
 

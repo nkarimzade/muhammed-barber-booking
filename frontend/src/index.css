@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Italianno&family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
-
 html,
 body,
 #root {
@@ -43,4 +41,8 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+[data-intro='seen'] .page-loader {
+  display: none;
 }

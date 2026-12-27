@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import './theme.css'
 import './design-revision.css'
@@ -7,13 +7,16 @@ import './booking-revision.css'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import useTheme from './useTheme'
-import Seo from './components/Seo'
 import Home from './Pages/Home'
 import Randevu from './Pages/Randevu'
 import RandevuSorgula from './Pages/RandevuSorgula'
 import Kvkk from './Pages/Kvkk'
-import Admin from './Pages/Admin'
 import NotFound from './Pages/NotFound'
+import ServicePage from './Pages/ServicePage'
+import { servicePages } from './servicePages'
+
+// Customers do not download the panel.
+const Admin = lazy(() => import('./Pages/Admin'))
 
 const loaderWords = ['Muhammed', 'Barber']
 const loaderText = loaderWords.join(' ')
@@ -83,13 +86,16 @@ function App() {
 
   return (
     <>
-      <Seo pathname={location.pathname} />
       {shouldShowLoader && <PageLoader onComplete={completeLoader} />}
       {!isAdminPage && <Header theme={theme} onToggleTheme={toggleTheme} />}
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Home theme={theme} />} />
         <Route path="/randevu" element={<Randevu />} />
         <Route path="/randevu-sorgula" element={<RandevuSorgula />} />
+        {servicePages.map((page) => (
+          <Route path={page.path} element={<ServicePage page={page} />} key={page.path} />
+        ))}
         <Route path="/kvkk" element={<Kvkk />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/admin/gun-kapat" element={<Admin />} />
@@ -100,6 +106,7 @@ function App() {
         <Route path="/admin/islem-sil" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </>
   )
 }

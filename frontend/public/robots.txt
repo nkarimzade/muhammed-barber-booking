@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
 
-Disallow: /admin
-Disallow: /admin/
-
-Sitemap: https://mamirandevu.com/sitemap.xml
+Sitemap: https://www.mamirandevu.com/sitemap.xml

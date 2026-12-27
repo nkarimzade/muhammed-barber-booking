@@ -559,3 +559,27 @@
     border-top: 1px solid rgba(var(--ink-rgb), 0.08);
   }
 }
+
+/* The line under the shop's name, the longer heading beside the figures and the fourth list of the footer. */
+.hero-place {
+  font-style: normal;
+}
+
+.about-content h2 {
+  line-height: 1.05;
+}
+
+@media (min-width: 641px) {
+  .footer-nav {
+    grid-template-columns: repeat(3, max-content);
+    column-gap: clamp(28px, 4vw, 64px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-place {
+    max-width: 108px;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+}

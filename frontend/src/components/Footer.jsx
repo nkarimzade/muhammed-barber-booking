@@ -1,19 +1,25 @@
 import { FaAngleUp, FaInstagram, FaPhoneAlt } from 'react-icons/fa'
 
+import { servicePages } from '../servicePages'
+
 const footerLinks = [
   {
     title: 'Keşfet',
     links: [
-      { label: 'Hakkımızda', href: '#next-section' },
-      { label: 'Galeri', href: '#galeri' },
+      { label: 'Hakkımızda', href: '/#next-section' },
+      { label: 'Galeri', href: '/#galeri' },
       { label: 'Randevu Al', href: '/randevu' },
     ],
   },
   {
+    title: 'Hizmetler',
+    links: servicePages.map((page) => ({ label: page.service, href: page.path })),
+  },
+  {
     title: 'Sayfalar',
     links: [
-      { label: 'İletişim', href: '#iletisim' },
-      { label: 'S.S.S', href: '#sss' },
+      { label: 'İletişim', href: '/#iletisim' },
+      { label: 'S.S.S', href: '/#sss' },
       { label: 'KVKK', href: '/kvkk' },
       { label: 'Randevu Sorgula', href: '/randevu-sorgula' },
     ],
@@ -53,7 +59,7 @@ function Footer() {
 
           <div className="footer-contact">
             <span>İletişim</span>
-            <p>Çankırı Merkez</p>
+            <p>Merkez, 18100 Çankırı</p>
             <p>Pzt-Cmt 10:00-21:00 - Paz Kapalı</p>
             <a href="tel:+905364159742">+90 536 415 97 42</a>
           </div>

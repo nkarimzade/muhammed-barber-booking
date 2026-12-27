@@ -478,16 +478,20 @@
   transform: translateX(-22px);
 }
 
-.seo-content {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+.hero-place {
+  display: block;
+  margin-top: 14px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.about-content p a {
+  color: inherit;
+  text-underline-offset: 4px;
 }
 
 .mobile-hero-actions {

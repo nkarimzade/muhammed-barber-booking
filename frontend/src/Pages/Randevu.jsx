@@ -323,7 +323,7 @@ function Randevu() {
     <main className="appointment-page">
       <BookingNav current="book" />
       <motion.section className="appointment-shell" {...pageReveal}>
-        <span className="appointment-brand">Muhammed Barber</span>
+        <span className="appointment-brand">Muhammed Barber Çankırı</span>
         <h1>Stilin için yer ayır.</h1>
         <p>Hizmetini seç, sana uygun zamanı belirle. Gerisini bize bırak.</p>
 

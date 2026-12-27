@@ -12,6 +12,8 @@
         document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
           ? saved
           : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        // The page arrives with the intro in it; a visitor who has seen it does not get it again.
+        try { if (sessionStorage.getItem('brandLoaderShown') === 'true') document.documentElement.dataset.intro = 'seen' } catch {}
       })()
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -20,77 +22,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-v3-192.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="canonical" href="https://mamirandevu.com/" />
-    <meta
-      name="description"
-      content="Muhammed Barber, Çankırı Merkez'de erkek saç kesimi, sakal tıraşı, fade kesim, damat bakımı ve online berber randevusu hizmeti sunar."
-    />
-    <meta
-      name="keywords"
-      content="Çankırı berber, Çankırı Merkez berber, Muhammed Barber, Mami Randevu, erkek kuaförü Çankırı, saç kesimi Çankırı, sakal tıraşı Çankırı, Çankırı online berber randevu"
-    />
-    <meta name="robots" content="index, follow" />
-    <meta name="author" content="Muhammed Barber" />
-    <meta name="geo.region" content="TR-18" />
-    <meta name="geo.placename" content="Çankırı Merkez" />
-    <meta name="geo.position" content="40.598715;33.617347" />
-    <meta name="ICBM" content="40.598715, 33.617347" />
     <meta name="theme-color" content="#000000" />
-    <meta property="og:site_name" content="Muhammed Barber" />
-    <meta property="og:url" content="https://mamirandevu.com/" />
-    <meta property="og:type" content="business.business" />
-    <meta property="og:title" content="Muhammed Barber | Çankırı Merkez Berber ve Online Randevu" />
-    <meta
-      property="og:description"
-      content="Çankırı Merkez'de saç kesimi, sakal tıraşı, fade kesim ve damat bakımı için online randevu alın."
-    />
-    <meta property="og:image" content="https://mamirandevu.com/hero-barber.jpg" />
-    <meta property="og:image:alt" content="Muhammed Barber Çankırı Merkez berber salonu" />
-    <meta property="og:locale" content="tr_TR" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Muhammed Barber | Çankırı Merkez Berber" />
-    <meta
-      name="twitter:description"
-      content="Çankırı Merkez'de erkek saç kesimi, sakal tıraşı ve online berber randevusu."
-    />
-    <meta name="twitter:image" content="https://mamirandevu.com/hero-barber.jpg" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Barbershop",
-        "name": "Muhammed Barber",
-        "alternateName": "Mami Randevu",
-        "url": "https://mamirandevu.com/",
-        "image": "https://mamirandevu.com/hero-barber.jpg",
-        "logo": "https://mamirandevu.com/icon-v3-512.png",
-        "telephone": "+905364159742",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Merkez",
-          "addressRegion": "Çankırı",
-          "addressCountry": "TR"
-        },
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": 40.598715,
-          "longitude": 33.617347
-        },
-        "areaServed": ["Çankırı", "Çankırı Merkez"],
-        "openingHoursSpecification": [
-          {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-            "opens": "10:00",
-            "closes": "21:00"
-          }
-        ],
-        "priceRange": "$$",
-        "sameAs": ["https://www.instagram.com/zmamix1/"]
-      }
-    </script>
-    <title>Muhammed Barber | Çankırı Merkez Berber ve Online Randevu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Italianno&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <!--head-->
   </head>
   <body>
     <div id="root"></div>
