@@ -5,16 +5,13 @@ import {
   FaBan,
   FaBars,
   FaCalendarDays,
-  FaCalendarCheck,
   FaCheck,
   FaCircleCheck,
-  FaChartSimple,
   FaCircleExclamation,
   FaCircleInfo,
   FaClock,
   FaEye,
   FaEyeSlash,
-  FaFilePdf,
   FaFloppyDisk,
   FaLock,
   FaPhone,
@@ -23,11 +20,11 @@ import {
   FaTags,
   FaTrash,
   FaTrashCan,
-  FaUserTie,
   FaXmark,
 } from 'react-icons/fa6'
 import { formatLocalDate } from '../utils/date'
 import { ADMIN_SESSION_DAYS, getStoredAdminToken, isAdminSessionExpired } from '../utils/admin-session'
+import AdminDay from '../components/AdminDay'
 import './Admin.css'
 
 const apiBaseUrl = import.meta.env.VITE_API_URL || ''
@@ -35,58 +32,59 @@ const apiBaseUrl = import.meta.env.VITE_API_URL || ''
 const sections = {
   '/admin': {
     title: 'Randevular',
-    eyebrow: 'Randevu Takibi',
-    description: 'Günlük randevuları takip et, telefon numarasını gör ve gelmeyen müşteriyi tek tıkla engelle.',
+    description: 'Günün randevuları.',
   },
   '/admin/gun-kapat': {
     title: 'Gün Kapat',
-    eyebrow: 'Takvim Yönetimi',
     description: 'Çalışma olmayacak tarihleri kapat ve kapalı günleri listeden tekrar aç.',
   },
   '/admin/saat-kapat': {
     title: 'Saat Kapat',
-    eyebrow: 'Saat Yönetimi',
     description: 'Belirli bir günde belirli saatleri randevuya kapat ve tekrar aç.',
   },
   '/admin/numara-engelle': {
     title: 'Numara Engelle',
-    eyebrow: 'Müşteri Kontrolü',
     description: 'Randevuya gelmeyen veya alınmayacak telefon numaralarını yönet.',
   },
   '/admin/fiyatlar': {
     title: 'Fiyatlar',
-    eyebrow: 'Hizmet Yönetimi',
     description: 'Mevcut işlemlerin fiyatlarını ve sürelerini güncelle.',
   },
   '/admin/islem-ekle': {
     title: 'İşlem Ekle',
-    eyebrow: 'Yeni Hizmet',
     description: 'Randevu sayfasında görünecek yeni bir işlem oluştur.',
   },
   '/admin/islem-sil': {
     title: 'İşlem Sil',
-    eyebrow: 'Hizmet Temizliği',
     description: 'Artık alınmayacak işlemleri randevu ve fiyat listelerinden kaldır.',
   },
 }
 
-const navItems = [
-  { to: '/admin', label: 'Randevular', icon: FaCalendarDays },
-  { to: '/admin/gun-kapat', label: 'Gün Kapat', icon: FaBan },
-  { to: '/admin/saat-kapat', label: 'Saat Kapat', icon: FaClock },
-  { to: '/admin/numara-engelle', label: 'Numara Engelle', icon: FaPhone },
-  { to: '/admin/fiyatlar', label: 'Fiyatlar', icon: FaTags },
-  { to: '/admin/islem-ekle', label: 'İşlem Ekle', icon: FaPlus },
-  { to: '/admin/islem-sil', label: 'İşlem Sil', icon: FaTrash },
+const navGroups = [
+  {
+    label: 'Takvim',
+    items: [
+      { to: '/admin', label: 'Randevular', icon: FaCalendarDays },
+      { to: '/admin/gun-kapat', label: 'Gün Kapat', icon: FaBan },
+      { to: '/admin/saat-kapat', label: 'Saat Kapat', icon: FaClock },
+    ],
+  },
+  {
+    label: 'Müşteriler',
+    items: [{ to: '/admin/numara-engelle', label: 'Numara Engelle', icon: FaPhone }],
+  },
+  {
+    label: 'Hizmetler',
+    items: [
+      { to: '/admin/fiyatlar', label: 'Fiyatlar', icon: FaTags },
+      { to: '/admin/islem-ekle', label: 'İşlem Ekle', icon: FaPlus },
+      { to: '/admin/islem-sil', label: 'İşlem Sil', icon: FaTrash },
+    ],
+  },
 ]
 
-const statItems = [
-  { label: 'Seçili Gün', key: 'date', icon: FaCalendarCheck, variant: 'stat-blue' },
-  { label: 'Randevu', key: 'appointments', icon: FaChartSimple, variant: 'stat-indigo' },
-  { label: 'Kapalı Gün', key: 'closedDays', icon: FaBan, variant: 'stat-amber' },
-  { label: 'Kapalı Saat', key: 'blockedSlots', icon: FaClock, variant: 'stat-orange' },
-  { label: 'Engelli Numara', key: 'blockedPhones', icon: FaPhone, variant: 'stat-rose' },
-]
+const formatDay = (date) =>
+  new Date(`${date}T00:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })
 
 const timeSlots = [
   '10:00',
@@ -113,7 +111,6 @@ const timeSlots = [
   '20:30',
 ]
 
-const skeletonRows = [0, 1, 2, 3]
 const serviceSkeletonRows = [0, 1, 2, 3, 4]
 const chipSkeletonRows = [0, 1, 2]
 
@@ -806,26 +803,32 @@ function Admin() {
           <img className="admin-brand-logo" src="/favicon.svg" alt="Muhammed Barber logo" />
           <div>
             <strong>Muhammed Barber</strong>
-            <span>Admin Dashboard</span>
+            <span>Yönetim paneli</span>
           </div>
         </div>
 
         <nav className="admin-sidebar-nav">
-          {navItems.map((item) => {
-            const Icon = item.icon
+          {navGroups.map((group) => (
+            <div className="admin-nav-group" key={group.label}>
+              <span>{group.label}</span>
+              {group.items.map((item) => {
+                const Icon = item.icon
 
-            return (
-              <Link
-                className={currentPath === item.to ? 'is-active' : ''}
-                to={item.to}
-                key={item.to}
-                onClick={() => setIsSidebarOpen(false)}
-              >
-                <Icon aria-hidden="true" />
-                <span>{item.label}</span>
-              </Link>
-            )
-          })}
+                return (
+                  <Link
+                    className={currentPath === item.to ? 'is-active' : ''}
+                    aria-current={currentPath === item.to ? 'page' : undefined}
+                    to={item.to}
+                    key={item.to}
+                    onClick={() => setIsSidebarOpen(false)}
+                  >
+                    <Icon aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                )
+              })}
+            </div>
+          ))}
         </nav>
 
         <button className="admin-logout-button" type="button" onClick={logout}>
@@ -835,146 +838,35 @@ function Admin() {
       </aside>
 
       <section className="admin-dashboard-main">
-        <header className="admin-topbar">
-          <div>
-            <span>{currentSection.eyebrow}</span>
+        {currentPath !== '/admin' && (
+          <header className="admin-topbar">
             <h1>{currentSection.title}</h1>
             <p>{currentSection.description}</p>
-          </div>
-          {(isDashboardLoading || isStatusLoading) && (
-            <div className="admin-status-skeleton admin-skeleton" aria-label="Yükleniyor" />
-          )}
-          {status && !isStatusLoading && !isDashboardLoading && (
-            <p className="admin-status">
-              <FaCircleInfo aria-hidden="true" />
-              {status}
-            </p>
-          )}
-        </header>
+          </header>
+        )}
 
-        <div className="admin-stat-grid">
-          {statItems.map((item) => {
-            const Icon = item.icon
-            const value =
-              item.key === 'date'
-                ? new Date(selectedDate + 'T00:00:00').toLocaleDateString('tr-TR', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : dashboard[item.key].length
-
-            return (
-              <div className={`admin-stat-card ${item.variant}`} key={item.key}>
-                <div className="admin-stat-icon">
-                  <Icon aria-hidden="true" />
-                </div>
-                <span>{item.label}</span>
-                {isDashboardLoading ? (
-                  <i className="admin-skeleton admin-stat-skeleton" aria-hidden="true" />
-                ) : (
-                  <strong>{value}</strong>
-                )}
-              </div>
-            )
-          })}
-        </div>
+        {status && (
+          <p className="admin-status" role="status">
+            {isStatusLoading ? <FaRotateRight className="admin-spin" aria-hidden="true" /> : <FaCircleInfo aria-hidden="true" />}
+            {status}
+          </p>
+        )}
 
         {currentPath === '/admin' && (
-          <section className="admin-content-card">
-            <div className="admin-card-toolbar">
-              <label className="admin-toolbar-date">
-                <span>Tarih Seç</span>
-                <input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} />
-              </label>
-              <div className="admin-toolbar-actions">
-                <button type="button" className="admin-btn-refresh" onClick={loadDashboard}>
-                  <FaRotateRight aria-hidden="true" />
-                  Yenile
-                </button>
-                <button type="button" className="admin-btn-pdf" onClick={downloadDailyPdf}>
-                  <FaFilePdf aria-hidden="true" />
-                  PDF 
-                </button>
-              </div>
-            </div>
-
-            {isDashboardLoading ? (
-              <div className="admin-table-skeleton">
-                {skeletonRows.map((row) => (
-                  <div className="admin-skeleton-row" key={row}>
-                    <i className="admin-skeleton admin-skeleton-time" />
-                    <i className="admin-skeleton admin-skeleton-name" />
-                    <i className="admin-skeleton admin-skeleton-phone" />
-                    <i className="admin-skeleton admin-skeleton-action" />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Saat</th>
-                    <th>Müşteri</th>
-                    <th>Telefon</th>
-                    <th>Hizmet</th>
-                    <th>Not</th>
-                    <th>Aksiyon</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {dashboard.appointments.length === 0 && (
-                    <tr className="admin-empty-row">
-                      <td colSpan="6" style={{padding:"10px"}} className="admin-empty-cell">
-                        Bu tarih için randevu yok.
-                      </td>
-                    </tr>
-                  )}
-                  {dashboard.appointments.map((appointment) => (
-                    <tr key={appointment.id}>
-                      <td data-label="Saat" className="admin-time-cell">
-                        {appointment.time}
-                      </td>
-                      <td data-label="Müşteri">
-                        <strong>{appointment.customerName}</strong>
-                      </td>
-                      <td data-label="Telefon">
-                        <a className="admin-phone-link" href={`tel:${appointment.customerPhone}`}>
-                          <FaPhone aria-hidden="true" />
-                          {appointment.customerPhone}
-                        </a>
-                      </td>
-                      <td data-label="Hizmet">{appointment.serviceName}</td>
-                      <td data-label="Not">{appointment.customerNote || '-'}</td>
-                      <td data-label="Aksiyon">
-                        <div className="admin-action-group">
-                          <button
-                            className="admin-danger-button"
-                            type="button"
-                            onClick={() => blockAppointmentPhone(appointment)}
-                          >
-                            <FaBan aria-hidden="true" />
-                            Engelle
-                          </button>
-                          <button
-                            className="admin-danger-button admin-delete-button"
-                            type="button"
-                            onClick={() => deleteSelectedAppointment(appointment)}
-                            aria-label="Randevuyu sil"
-                          >
-                            <FaTrashCan aria-hidden="true" />
-                            Sil
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              </div>
-            )}
-          </section>
+          <AdminDay
+            dashboard={dashboard}
+            selectedDate={selectedDate}
+            isLoading={isDashboardLoading}
+            onSelectDate={setSelectedDate}
+            onRefresh={loadDashboard}
+            onPdf={downloadDailyPdf}
+            onBlock={blockAppointmentPhone}
+            onDelete={deleteSelectedAppointment}
+            onCloseSlot={(time) => {
+              setSelectedSlotTime(time)
+              navigate('/admin/saat-kapat')
+            }}
+          />
         )}
 
         {currentPath === '/admin/gun-kapat' && (
@@ -1006,7 +898,7 @@ function Admin() {
                 {!isDashboardLoading &&
                   dashboard.closedDays.map((day) => (
                     <button type="button" key={day.date} onClick={() => openClosedDay(day.date)}>
-                      {day.date}
+                      {formatDay(day.date)}
                       <span>
                         <FaCheck aria-hidden="true" />
                         Aç
@@ -1065,7 +957,7 @@ function Admin() {
                 {!isDashboardLoading &&
                   dashboard.blockedSlots.map((slot) => (
                     <button type="button" key={slot.id} onClick={() => openBlockedSlot(slot)}>
-                      {slot.date} / {slot.time}
+                      {formatDay(slot.date)}, {slot.time}
                       <span>
                         <FaCheck aria-hidden="true" />
                         Aç
@@ -1088,7 +980,7 @@ function Admin() {
                     type="tel"
                     value={blockedPhone}
                     onChange={(event) => setBlockedPhone(event.target.value)}
-                    placeholder="0536 415 97 42"
+                    placeholder="05xx xxx xx xx"
                     required
                   />
                 </label>
@@ -1140,7 +1032,6 @@ function Admin() {
                 : dashboard.services.map((service) => (
                     <article className="admin-service-row" key={service.id}>
                       <strong>
-                        <FaUserTie aria-hidden="true" />
                         {service.name}
                       </strong>
                       <label>
@@ -1231,7 +1122,6 @@ function Admin() {
                 : dashboard.services.map((service) => (
                     <article className="admin-service-row admin-service-delete-row" key={service.id}>
                       <strong>
-                        <FaUserTie aria-hidden="true" />
                         {service.name}
                       </strong>
                       <span className="admin-service-meta">{service.price}</span>
@@ -1317,7 +1207,7 @@ function Admin() {
                 {isConfirmLoading ? (
                   <>
                     <FaRotateRight className="admin-spin" aria-hidden="true" />
-                    Siliniyor...
+                    Bekleyin...
                   </>
                 ) : (
                   confirmModal.confirmText || 'Sil'
