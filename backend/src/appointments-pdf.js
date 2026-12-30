@@ -1,107 +1,76 @@
-import PDFDocument from 'pdfkit'
-import { fileURLToPath } from 'node:url'
+import { getServiceMinutes } from './booking-slots.js'
+import { colors, createPdf, formatDate, formatMinutes, margin, money } from './pdf-design.js'
+import { getPrice } from './weekly-report.js'
 
-const regularFont = fileURLToPath(new URL('./fonts/Arial.ttf', import.meta.url))
-const boldFont = fileURLToPath(new URL('./fonts/Arial-Bold.ttf', import.meta.url))
+const tones = ['#ffd9ce', '#c8f2e5', '#ffebb5', '#cfe6ff', '#f8d3e6']
+const formatPhone = (phone) => String(phone || '-').replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '0$1 $2 $3 $4')
 
+/** The day's bookings, to print and hang beside the mirror. */
 export function createAppointmentsPdf(date, appointments) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: 40, bufferPages: true,
-      info: { Title: `Muhammed Barber - ${date}`, Author: 'Muhammed Barber' } })
-    const buffers = []
-    doc.on('data', (chunk) => buffers.push(chunk))
-    doc.on('end', () => resolve(Buffer.concat(buffers)))
-    doc.on('error', reject)
-    doc.registerFont('Regular', regularFont)
-    doc.registerFont('Bold', boldFont)
+  const items = [...appointments].sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')))
+  const income = items.reduce((total, item) => total + getPrice(item.servicePrice), 0)
+  const minutes = items.reduce((total, item) => total + getServiceMinutes(item.serviceTime), 0)
+  const heading = formatDate(date, { day: 'numeric', month: 'long', weekday: 'long' })
 
-    const margin = 40
-    const width = doc.page.width - margin * 2
-    const bottom = doc.page.height - 60
-    const columns = [
-      { label: 'Saat', width: 44 },
-      { label: 'Müşteri', width: 120 },
-      { label: 'Telefon', width: 100 },
-      { label: 'Hizmet / ücret', width: 143 },
-      { label: 'Not', width: width - 407 },
-    ]
-    const dateLabel = new Date(`${date}T12:00:00+03:00`).toLocaleDateString('tr-TR', {
-      timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric',
-    })
-    let y
+  return createPdf(date, (page) => {
+    const { doc, width, bottom, text, wrap } = page
+    const at = { time: margin + 12, name: margin + 76, service: margin + 232, phone: margin + 372, price: margin + width - 12 }
+    const serviceNames = [...new Set(items.map((item) => item.serviceName))]
+    let y = page.head('Günlük randevular', heading, items.length ? `${items.length} randevu, ilki saat ${items[0].time}` : 'Bu tarihte randevu yok')
+    y = page.cards(y, [
+      ['Randevu', String(items.length), items.length ? `Son randevu ${items.at(-1).time}` : 'Henüz yok', colors.coral],
+      ['Beklenen kazanç', money(income), items.length ? `Randevu başına ${money(Math.round(income / items.length))}` : 'Randevu geldikçe artar', colors.mint],
+      ['Çalışma süresi', formatMinutes(minutes), 'Randevuların toplamı', colors.sun],
+    ]) + 24
 
-    function drawHeader() {
-      doc.font('Bold').fontSize(14).fillColor('#222222').text('Muhammed Barber', margin, 40)
-      doc.font('Regular').fontSize(10).fillColor('#666666')
-        .text(`${dateLabel}  /  ${appointments.length} randevu`, margin, 64)
-      y = 100
-      let x = margin
-      columns.forEach((column) => {
-        doc.font('Bold').fontSize(9).fillColor('#555555').text(column.label, x, y, { lineBreak: false })
-        x += column.width
+    const columns = () => {
+      for (const [label, x] of [['Saat', at.time], ['Müşteri', at.name], ['Hizmet', at.service], ['Telefon', at.phone]]) text(label, x, y, { size: 8.5, color: colors.soft })
+      text('Ücret', at.price - 80, y, { size: 8.5, color: colors.soft, width: 80, align: 'right' })
+      y += 18
+      page.rule(y)
+    }
+    const nextPage = () => {
+      doc.addPage()
+      text(`${heading}, devamı`, margin, 40, { size: 11, face: 'Bold' })
+      y = 70
+      columns()
+    }
+
+    if (!items.length) {
+      doc.roundedRect(margin, y, width, 74, 15).fill(colors.paper)
+      text('Bu tarihte randevu bulunmuyor.', margin, y + 30, { size: 10, color: colors.soft, width, align: 'center' })
+      return
+    }
+
+    columns()
+    for (const item of items) {
+      const name = wrap(item.customerName || '-', at.service - at.name - 14, { size: 10, face: 'Bold', most: 3 })
+      const service = wrap(item.serviceName || '-', at.phone - at.service - 14, { size: 9, most: 3 })
+      const note = item.customerNote ? wrap(item.customerNote, width - (at.name - margin) - 24, { size: 9 }) : []
+      const tall = Math.max(name.length * 14, service.length * 13 + 13) + 20
+      // A row and the first line of its note stay together; a long note may run on to the next page.
+      if (y + tall + (note.length ? 20 : 0) > bottom) nextPage()
+
+      doc.roundedRect(at.time, y + 9, 48, 24, 8).fill(tones[serviceNames.indexOf(item.serviceName) % tones.length])
+      text(item.time || '-', at.time, y + 14, { size: 10.5, face: 'Bold', width: 48, align: 'center' })
+      name.forEach((line, index) => text(line, at.name, y + 10 + index * 14, { size: 10, face: 'Bold' }))
+      service.forEach((line, index) => text(line, at.service, y + 10 + index * 13, { size: 9 }))
+      text(formatMinutes(getServiceMinutes(item.serviceTime)), at.service, y + 10 + service.length * 13, { size: 8.5, color: colors.soft })
+      text(formatPhone(item.customerPhone), at.phone, y + 10, { size: 9 })
+      text(item.servicePrice || '-', at.price - 80, y + 10, { size: 10, face: 'Bold', width: 80, align: 'right' })
+      y += tall
+
+      note.forEach((line, index) => {
+        if (y + 16 > bottom) {
+          nextPage()
+          y += 10
+        }
+        if (!index) y -= 8
+        text(line, at.name, y + (index ? 0 : 1), { size: 9, color: colors.soft })
+        y += 14
       })
-      y += 20
-      doc.moveTo(margin, y).lineTo(margin + width, y).lineWidth(.6).strokeColor('#bdbdbd').stroke()
+      if (note.length) y += 8
+      page.rule(y)
     }
-
-    function wrap(value, availableWidth) {
-      doc.font('Regular').fontSize(9)
-      const result = []
-      for (const paragraph of String(value || '-').split(/\r?\n/)) {
-        let line = ''
-        for (const character of paragraph) {
-          if (line && doc.widthOfString(line + character) > availableWidth) {
-            const space = line.lastIndexOf(' ')
-            if (space > 0) {
-              result.push(line.slice(0, space))
-              line = line.slice(space + 1)
-            } else { result.push(line); line = '' }
-          }
-          line += character
-        }
-        result.push(line.trim())
-      }
-      return result
-    }
-
-    drawHeader()
-    const sorted = [...appointments].sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')))
-    for (const item of sorted) {
-      const values = [item.time, item.customerName, item.customerPhone,
-        [item.serviceName, item.servicePrice].filter(Boolean).join(' / '), item.customerNote]
-      const lines = values.map((value, index) => wrap(value, columns[index].width - 10))
-      const lineCount = Math.max(...lines.map((cell) => cell.length))
-      let offset = 0
-      while (offset < lineCount) {
-        if (y + 33 > bottom) { doc.addPage(); drawHeader() }
-        const count = Math.min(lineCount - offset, Math.floor((bottom - y - 20) / 13))
-        // Move ordinary rows intact to the next page; split only oversized rows.
-        if (offset === 0 && count < lineCount && lineCount * 13 + 20 <= bottom - 120) {
-          doc.addPage(); drawHeader(); continue
-        }
-        let x = margin
-        lines.forEach((cell, index) => {
-          doc.font('Regular').fontSize(9).fillColor('#222222')
-          const visibleLines = offset > 0 && index < 4 && cell.length <= offset ? [cell[0]] : cell.slice(offset, offset + count)
-          visibleLines.forEach((line, lineIndex) =>
-            doc.text(line, x, y + 10 + lineIndex * 13, { lineBreak: false }),
-          )
-          x += columns[index].width
-        })
-        y += count * 13 + 20
-        doc.moveTo(margin, y).lineTo(margin + width, y).lineWidth(.35).strokeColor('#e0e0e0').stroke()
-        offset += count
-      }
-    }
-    if (!appointments.length) {
-      doc.font('Regular').fontSize(10).fillColor('#666666').text('Bu tarihte randevu bulunmuyor.', margin, y + 20)
-    }
-    const range = doc.bufferedPageRange()
-    for (let page = 0; page < range.count; page++) {
-      doc.switchToPage(page)
-      doc.font('Regular').fontSize(8).fillColor('#888888').text(`${page + 1} / ${range.count}`,
-        margin, doc.page.height - 52, { width, align: 'right', lineBreak: false })
-    }
-    doc.end()
   })
 }
