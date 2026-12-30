@@ -25,17 +25,20 @@ export function isRetainedAppointment(appointment, cutoff = getAppointmentRetent
     (appointment.date === cutoff.date && appointment.time === cutoff.time)
 }
 
-export async function purgePastAppointments(collection, createBatch, now = new Date()) {
+/** Deletes bookings older than seven days. `archive(batch, doc)` may keep something of each in the same batch. */
+export async function purgePastAppointments(collection, createBatch, now = new Date(), archive = null) {
   const cutoff = getAppointmentRetentionCutoff(now)
+  // Firestore takes at most 500 writes in a batch, and archiving doubles them.
+  const pageSize = archive ? 225 : 450
   let deletedCount = 0
   // Paginate past days without reading future bookings or needing a composite index.
-  let snapshot = await collection.where('date', '<', cutoff.date).limit(450).get()
+  let snapshot = await collection.where('date', '<', cutoff.date).limit(pageSize).get()
   while (!snapshot.empty) {
     const batch = createBatch()
-    snapshot.docs.forEach((doc) => batch.delete(doc.ref))
+    snapshot.docs.forEach((doc) => { archive?.(batch, doc); batch.delete(doc.ref) })
     await batch.commit()
     deletedCount += snapshot.size
-    snapshot = await collection.where('date', '<', cutoff.date).limit(450).get()
+    snapshot = await collection.where('date', '<', cutoff.date).limit(pageSize).get()
   }
 
   const boundaryDay = await collection.where('date', '==', cutoff.date).get()
@@ -43,10 +46,10 @@ export async function purgePastAppointments(collection, createBatch, now = new D
     const { time } = doc.data()
     return /^([01]\d|2[0-3]):[0-5]\d$/.test(time || '') && time < cutoff.time
   })
-  for (let index = 0; index < expired.length; index += 450) {
+  for (let index = 0; index < expired.length; index += pageSize) {
     const batch = createBatch()
-    const docs = expired.slice(index, index + 450)
-    docs.forEach((doc) => batch.delete(doc.ref))
+    const docs = expired.slice(index, index + pageSize)
+    docs.forEach((doc) => { archive?.(batch, doc); batch.delete(doc.ref) })
     await batch.commit()
     deletedCount += docs.length
   }

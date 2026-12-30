@@ -5,6 +5,7 @@ import {
   FaBan,
   FaBars,
   FaCalendarDays,
+  FaChartSimple,
   FaCheck,
   FaCircleCheck,
   FaCircleExclamation,
@@ -25,6 +26,7 @@ import {
 import { formatLocalDate } from '../utils/date'
 import { ADMIN_SESSION_DAYS, getStoredAdminToken, isAdminSessionExpired } from '../utils/admin-session'
 import AdminDay from '../components/AdminDay'
+import AdminReport from '../components/AdminReport'
 import './Admin.css'
 
 const apiBaseUrl = import.meta.env.VITE_API_URL || ''
@@ -33,6 +35,10 @@ const sections = {
   '/admin': {
     title: 'Randevular',
     description: 'Günün randevuları.',
+  },
+  '/admin/haftalik-rapor': {
+    title: 'Haftalık Rapor',
+    description: 'Haftanın kazancı ve müşterileri.',
   },
   '/admin/gun-kapat': {
     title: 'Gün Kapat',
@@ -65,6 +71,7 @@ const navGroups = [
     label: 'Takvim',
     items: [
       { to: '/admin', label: 'Randevular', icon: FaCalendarDays },
+      { to: '/admin/haftalik-rapor', label: 'Haftalık Rapor', icon: FaChartSimple },
       { to: '/admin/gun-kapat', label: 'Gün Kapat', icon: FaBan },
       { to: '/admin/saat-kapat', label: 'Saat Kapat', icon: FaClock },
     ],
@@ -594,11 +601,11 @@ function Admin() {
     })
   }
 
-  const downloadDailyPdf = async () => {
+  const downloadPdf = async (path, filename) => {
     setStatus('PDF hazırlanıyor...')
 
     try {
-      const response = await fetch(`${apiBaseUrl}/api/admin/appointments/pdf?date=${selectedDate}`, {
+      const response = await fetch(`${apiBaseUrl}${path}`, {
         headers: authHeaders,
       })
 
@@ -611,7 +618,7 @@ function Admin() {
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = `randevular-${selectedDate}.pdf`
+      link.download = filename
       link.click()
       URL.revokeObjectURL(url)
       setStatus('PDF indirildi.')
@@ -851,7 +858,7 @@ function Admin() {
       </aside>
 
       <section className="admin-dashboard-main">
-        {currentPath !== '/admin' && (
+        {currentPath !== '/admin' && currentPath !== '/admin/haftalik-rapor' && (
           <header className="admin-topbar">
             <h1>{currentSection.title}</h1>
             <p>{currentSection.description}</p>
@@ -873,13 +880,21 @@ function Admin() {
             isLoading={isDashboardLoading}
             onSelectDate={setSelectedDate}
             onRefresh={loadDashboard}
-            onPdf={downloadDailyPdf}
+            onPdf={() => downloadPdf(`/api/admin/appointments/pdf?date=${selectedDate}`, `randevular-${selectedDate}.pdf`)}
             onBlock={blockAppointmentPhone}
             onDelete={deleteSelectedAppointment}
             onCloseSlot={(time) => {
               setSelectedSlotTime(time)
               navigate('/admin/saat-kapat')
             }}
+          />
+        )}
+
+        {currentPath === '/admin/haftalik-rapor' && (
+          <AdminReport
+            apiBaseUrl={apiBaseUrl}
+            authHeaders={authHeaders}
+            onPdf={(from) => downloadPdf(`/api/admin/report/pdf?date=${from}`, `haftalik-rapor-${from}.pdf`)}
           />
         )}
 

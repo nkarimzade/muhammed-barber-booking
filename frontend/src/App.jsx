@@ -98,6 +98,7 @@ function App() {
         ))}
         <Route path="/kvkk" element={<Kvkk />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/haftalik-rapor" element={<Admin />} />
         <Route path="/admin/gun-kapat" element={<Admin />} />
         <Route path="/admin/saat-kapat" element={<Admin />} />
         <Route path="/admin/numara-engelle" element={<Admin />} />

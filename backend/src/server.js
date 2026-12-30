@@ -1,4 +1,5 @@
 import { createAppointmentsPdf } from './appointments-pdf.js'
+import { createWeeklyReportPdf } from './weekly-report-pdf.js'
 import http from 'node:http'
 import './env.js'
 import { getAppointmentCutoff, isUpcomingAppointment } from './appointment-lifecycle.js'
@@ -19,6 +20,7 @@ import {
   getBlockedSlots,
   getClosedDays,
   getServices,
+  getWeeklyReport,
   isDayClosed,
   isPhoneBlocked,
   normalizePhone,
@@ -64,6 +66,12 @@ function sendPdf(response, filename, buffer) {
 
 function isDate(value) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value)
+}
+
+// Also turns away dates that do not exist, such as 2026-02-31.
+function isRealDate(value) {
+  const date = new Date(`${value}T12:00:00Z`)
+  return isDate(value) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
 }
 
 function isSunday(date) {
@@ -320,6 +328,24 @@ async function handleRequest(request, response) {
       const appointments = await getAppointments(date)
       const pdfBuffer = await createAppointmentsPdf(date, appointments)
       sendPdf(response, `randevular-${date}.pdf`, pdfBuffer)
+      return
+    }
+
+    if (request.method === 'GET' && (url.pathname === '/api/admin/report' || url.pathname === '/api/admin/report/pdf')) {
+      const date = normalizeText(url.searchParams.get('date'))
+
+      if (!isRealDate(date)) {
+        sendJson(response, 400, { message: 'Geçerli bir tarih gönderin.' })
+        return
+      }
+
+      const report = await getWeeklyReport(date)
+
+      if (url.pathname.endsWith('/pdf')) {
+        sendPdf(response, `haftalik-rapor-${report.from}.pdf`, await createWeeklyReportPdf(report))
+      } else {
+        sendJson(response, 200, { report })
+      }
       return
     }
 

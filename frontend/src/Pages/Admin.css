@@ -1085,6 +1085,137 @@
 }
 
 /* ---------- smaller screens */
+/* ---------- the week in figures */
+.admin-report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.admin-report-grid > :is(.admin-stats, .admin-report-facts) {
+  grid-area: auto;
+  grid-column: 1 / -1;
+}
+
+.admin-report .admin-stat {
+  min-height: 168px;
+}
+
+.admin-icon-button:disabled,
+.admin-quiet-button:disabled {
+  opacity: 0.45;
+}
+
+.admin-report-bars {
+  padding: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.admin-report-bars li {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+
+.admin-report-bars .admin-bar-plot {
+  height: 270px;
+}
+
+.admin-report-bars .admin-bar-tip {
+  visibility: visible;
+}
+
+.admin-report-bars .is-best i {
+  background: var(--coral);
+}
+
+.admin-report-bars .is-best .admin-bar-tip {
+  font-weight: 700;
+}
+
+.admin-report-bars .admin-bar-day {
+  padding: 0;
+}
+
+.admin-report-bars small,
+.admin-report-services small {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.admin-report-services {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-report-services li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.admin-report-services h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-report-services strong,
+.admin-report-services small {
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-report-services i {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+.admin-report-services i b {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--mint);
+}
+
+.admin-report-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.admin-report-facts dt {
+  font-size: 13px;
+  color: #c9c7dc;
+}
+
+.admin-report-facts dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (max-width: 1000px) {
+  .admin-report-bars .admin-bar-plot {
+    height: 190px;
+  }
+
+  .admin-report-grid,
+  .admin-report-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 1180px) {
   .admin-day-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

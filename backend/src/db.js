@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { getAppointmentRetentionCutoff, isRetainedAppointment, purgePastAppointments } from './appointment-lifecycle.js'
 import { bookingConflictMessages, findBookingConflict } from './booking-slots.js'
+import { buildWeeklyReport, getWeek, shiftDate, toVisit } from './weekly-report.js'
 
 const defaultServices = [
   {
@@ -69,6 +70,8 @@ const appointmentsCollection = firestore.collection('appointments')
 const closedDaysCollection = firestore.collection('closedDays')
 const blockedPhonesCollection = firestore.collection('blockedPhones')
 const blockedSlotsCollection = firestore.collection('blockedSlots')
+// Past and cancelled bookings without personal data, for the weekly report.
+const visitsCollection = firestore.collection('visits')
 
 function normalizePhone(phone) {
   return String(phone || '').replace(/\D/g, '')
@@ -235,7 +238,49 @@ export async function getAppointmentsByNumberId(numberId) {
 }
 
 export async function deletePastAppointments(now = new Date()) {
-  return purgePastAppointments(appointmentsCollection, () => firestore.batch(), now)
+  return purgePastAppointments(appointmentsCollection, () => firestore.batch(), now, (batch, doc) =>
+    // The booking's own id: archiving it twice still leaves one record.
+    batch.set(visitsCollection.doc(doc.id), toVisit(doc.data())),
+  )
+}
+
+async function removeAppointment(ref, appointment) {
+  const batch = firestore.batch()
+  batch.delete(ref)
+  batch.set(visitsCollection.doc(), toVisit(appointment, 'cancelled'))
+  await batch.commit()
+}
+
+async function getVisits({ from, to }) {
+  const inWeek = (collection) => collection.where('date', '>=', from).where('date', '<=', to).get()
+  // The archive is read last: a booking moved between the two reads is then found twice, not lost.
+  const appointments = snapshotToArray(await inWeek(appointmentsCollection))
+  const visits = new Map(snapshotToArray(await inWeek(visitsCollection)).map((visit) => [visit.id, visit]))
+  appointments.forEach((appointment) => visits.set(appointment.id, toVisit(appointment)))
+  return [...visits.values()]
+}
+
+export async function getWeeklyReport(date, now = new Date()) {
+  const week = getWeek(date)
+  const lastWeek = getWeek(shiftDate(week.from, -7))
+  const [visits, lastVisits, closedDays, firstSnapshot] = await Promise.all([
+    getVisits(week),
+    getVisits(lastWeek),
+    getClosedDays(),
+    visitsCollection.orderBy('date').limit(1).get(),
+  ])
+  // Before the archive began, bookings were deleted after seven days: such a week is not whole.
+  const firstDate = firstSnapshot.docs[0]?.data().date
+  const kept = getAppointmentRetentionCutoff(now).date
+  const isWhole = ({ from }) => from > kept || Boolean(firstDate && firstDate <= from)
+  const last = buildWeeklyReport(lastWeek, lastVisits, { now })
+
+  return buildWeeklyReport(week, visits, {
+    closedDates: closedDays.map((day) => day.date),
+    previous: isWhole(lastWeek) ? { income: last.income, count: last.count } : null,
+    isComplete: isWhole(week),
+    now,
+  })
 }
 
 export async function isTimeBooked(date, time) {
@@ -316,7 +361,7 @@ export async function deleteAppointment(appointmentId) {
     return null
   }
 
-  await ref.delete()
+  await removeAppointment(ref, snapshot.data())
   return { id: snapshot.id, ...snapshot.data() }
 }
 
@@ -336,7 +381,7 @@ export async function deleteAppointmentForNumberId(appointmentId, numberId) {
     return { status: 'forbidden', appointment: null }
   }
 
-  await ref.delete()
+  await removeAppointment(ref, appointment)
   return { status: 'deleted', appointment }
 }
 

@@ -9,6 +9,10 @@ using `Europe/Istanbul` time. Past appointments are permanently deleted at serve
 startup, every minute while the server is running, and before a phone lookup.
 If the hosting service suspends the process, cleanup resumes when it wakes up.
 
+Past bookings stay for seven days. When one is deleted or cancelled, the `visits`
+collection keeps its date, time, service, price and duration for the weekly report,
+without name, telephone or note.
+
 ## Run
 
 ```bash
@@ -33,6 +37,8 @@ Admin endpoints require `Authorization: Bearer <ADMIN_TOKEN>`.
 
 - `GET /api/admin/dashboard?date=YYYY-MM-DD`
 - `GET /api/admin/appointments/pdf?date=YYYY-MM-DD`
+- `GET /api/admin/report?date=YYYY-MM-DD` (the week, Monday to Sunday, that day is in)
+- `GET /api/admin/report/pdf?date=YYYY-MM-DD`
 - `PATCH /api/admin/services/:id`
 - `POST /api/admin/services`
 - `DELETE /api/admin/services/:id`
